@@ -108,3 +108,12 @@
 - Replaced the single `exit` node in `js/main.js` with two output chutes: `exitA` (`CHUTE A`, cyan `#2de2e6` at `(780, 195)`) and `exitB` (`CHUTE B`, purple `#a855f7` at `(780, 345)`).
 - Added `updateOutputSupply(network, dt)` to track electrical supply (`0`–`100`) on whichever chute is currently energized.
 - Updated `Renderer.drawPlaceholderNetwork()` in `js/renderer.js` to highlight the energized chute and draw a supply progress bar and `FULL` / percentage label for each chute.
+
+## Phase 12 – Dormant Spore Dead-End Hazards
+
+**Status:** Complete
+
+### Summary
+- Added `NODE_TYPES.SPORE` and two dormant spore dead-end nodes (`spore1`, `spore2`) connected to `j2` and `j3` via `c6` and `c7` in `js/main.js`.
+- Integrated spore dead ends with `updateCurrentRouting()` so current stops at `SPORE` nodes without reaching outputs.
+- Added `Renderer.drawSporeNode()` in `js/renderer.js` to render pulsing, floating purple fungal clusters with a subtle warning glow when energized.

@@ -220,12 +220,12 @@ const Renderer = {
       if (!fromNode || !toNode) continue;
 
       if (conn.active) {
-        ctx.strokeStyle = "rgba(45, 226, 230, 0.85)";
+        ctx.strokeStyle = conn.isHazard ? "rgba(217, 70, 239, 0.8)" : "rgba(45, 226, 230, 0.85)";
         ctx.shadowColor = conn.glow;
         ctx.shadowBlur = 14;
         ctx.lineWidth = conn.width;
       } else {
-        ctx.strokeStyle = "rgba(20, 184, 166, 0.2)";
+        ctx.strokeStyle = conn.isHazard ? "rgba(168, 85, 247, 0.18)" : "rgba(20, 184, 166, 0.2)";
         ctx.shadowBlur = 0;
         ctx.lineWidth = Math.max(3, conn.width - 2);
       }
@@ -372,6 +372,8 @@ const Renderer = {
         ctx.textAlign = "left";
         const statusText = isFull ? `${node.label} FULL` : `${node.label} ${Math.round(ratio * 100)}%`;
         ctx.fillText(statusText, barX, barY - 6);
+      } else if (node.type === "spore") {
+        this.drawSporeNode(ctx, node, time);
       }
     }
 
@@ -392,6 +394,40 @@ const Renderer = {
       ctx.arc(state.brush.x, state.brush.y, 21 + pulse * 1.5, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
+    }
+
+    ctx.restore();
+  },
+
+  drawSporeNode(ctx, node, time) {
+    const floatY = Math.sin(time * 2.2 + (node.phase || 0)) * 3;
+    const pulse = 0.85 + 0.15 * Math.sin(time * 3 + (node.phase || 0));
+
+    ctx.save();
+    ctx.translate(node.x, node.y + floatY);
+
+    ctx.fillStyle = node.energized ? "#d946ef" : "#7e22ce";
+    ctx.shadowColor = node.energized ? "#f0abfc" : "#a855f7";
+    ctx.shadowBlur = node.energized ? 18 * pulse : 8;
+
+    const cluster = [
+      { dx: 0, dy: 0, r: 9 },
+      { dx: -9, dy: 5, r: 6 },
+      { dx: 9, dy: 4, r: 6.5 },
+      { dx: 2, dy: -8, r: 5.5 }
+    ];
+    for (const c of cluster) {
+      ctx.beginPath();
+      ctx.arc(c.dx, c.dy, c.r * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (node.energized) {
+      ctx.strokeStyle = "rgba(240, 171, 252, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 17 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     ctx.restore();

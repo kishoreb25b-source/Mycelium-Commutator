@@ -34,7 +34,8 @@
   const NODE_TYPES = Object.freeze({
     START: "start",
     JUNCTION: "junction",
-    EXIT: "exit"
+    EXIT: "exit",
+    SPORE: "spore"
   });
 
   const JUNCTION_STATES = Object.freeze({
@@ -50,14 +51,18 @@
         { id: "j2", x: 580, y: 195, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
         { id: "j3", x: 580, y: 345, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
         { id: "exitA", x: 780, y: 195, type: NODE_TYPES.EXIT, label: "CHUTE A", color: "#2de2e6", energized: false, supply: 0, targetSupply: 100 },
-        { id: "exitB", x: 780, y: 345, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 }
+        { id: "exitB", x: 780, y: 345, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 },
+        { id: "spore1", x: 580, y: 115, type: NODE_TYPES.SPORE, energized: false, phase: 0.4 },
+        { id: "spore2", x: 580, y: 425, type: NODE_TYPES.SPORE, energized: false, phase: 1.9 }
       ],
       connections: [
         { id: "c1", from: "start", to: "j1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
         { id: "c2", from: "j1", to: "j2", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
         { id: "c3", from: "j1", to: "j3", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
         { id: "c4", from: "j2", to: "exitA", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false },
-        { id: "c5", from: "j3", to: "exitB", color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false }
+        { id: "c5", from: "j3", to: "exitB", color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false },
+        { id: "c6", from: "j2", to: "spore1", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true },
+        { id: "c7", from: "j3", to: "spore2", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true }
       ]
     };
   }
