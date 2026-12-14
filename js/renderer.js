@@ -12,7 +12,8 @@ const Renderer = {
   ],
 
   render(ctx, width, height, state) {
-    this.drawBackground(ctx, width, height);
+    this.drawBackground(ctx, width, height, state.time);
+    this.drawCaveWalls(ctx, width, height, state.time);
     this.drawCavernHills(ctx, width, height);
     this.drawMyceliumTendrils(ctx, width, height, state.time);
     this.drawMushrooms(ctx, state.time);
@@ -22,21 +23,62 @@ const Renderer = {
     this.drawParticles(ctx, state.particles);
   },
 
-  drawBackground(ctx, width, height) {
+  drawBackground(ctx, width, height, time) {
     const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, "#061514");
-    grad.addColorStop(0.55, "#0a2422");
-    grad.addColorStop(1, "#121024");
+    grad.addColorStop(0, "#051110");
+    grad.addColorStop(0.5, "#071b1a");
+    grad.addColorStop(1, "#100e20");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    // Soft ambient underground glow
-    const glow = ctx.createRadialGradient(width * 0.5, height * 0.45, 40, width * 0.5, height * 0.45, 420);
-    glow.addColorStop(0, "rgba(20, 184, 166, 0.16)");
-    glow.addColorStop(0.6, "rgba(168, 85, 247, 0.08)");
-    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = glow;
+    // Subtle animated green & purple ambient lighting near edges
+    const shift = Math.sin(time * 0.6) * 18;
+    const leftGlow = ctx.createRadialGradient(140 + shift, height * 0.35, 20, 140 + shift, height * 0.35, 280);
+    leftGlow.addColorStop(0, "rgba(20, 184, 166, 0.14)");
+    leftGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = leftGlow;
     ctx.fillRect(0, 0, width, height);
+
+    const rightGlow = ctx.createRadialGradient(width - 140 - shift, height * 0.6, 20, width - 140 - shift, height * 0.6, 280);
+    rightGlow.addColorStop(0, "rgba(168, 85, 247, 0.13)");
+    rightGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = rightGlow;
+    ctx.fillRect(0, 0, width, height);
+  },
+
+  drawCaveWalls(ctx, width, height, time) {
+    const sway = Math.sin(time * 0.5) * 4;
+
+    // Upper cave ceiling silhouette
+    ctx.fillStyle = "#040d0c";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(width, 0);
+    ctx.lineTo(width, 62 + sway * 0.4);
+    ctx.quadraticCurveTo(width * 0.78, 92, width * 0.55, 58 - sway * 0.3);
+    ctx.quadraticCurveTo(width * 0.3, 30, 0, 72 + sway * 0.3);
+    ctx.closePath();
+    ctx.fill();
+
+    // Left and right layered rock silhouettes
+    ctx.fillStyle = "#051211";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(54 + sway, 140);
+    ctx.lineTo(36, 320);
+    ctx.lineTo(68 - sway * 0.5, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(width, 0);
+    ctx.lineTo(width - 54 - sway, 150);
+    ctx.lineTo(width - 38, 330);
+    ctx.lineTo(width - 68 + sway * 0.5, height);
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
   },
 
   drawCavernHills(ctx, width, height) {
@@ -65,10 +107,12 @@ const Renderer = {
   },
 
   drawMyceliumTendrils(ctx, width, height, time) {
+    const rootPulse = 0.16 + 0.08 * Math.sin(time * 1.8);
     ctx.save();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(45, 226, 230, 0.18)";
+    ctx.strokeStyle = `rgba(45, 226, 230, ${rootPulse})`;
 
+    // Ground roots
     for (let i = 0; i < 4; i++) {
       const yBase = 485 + i * 12;
       ctx.beginPath();
@@ -76,6 +120,18 @@ const Renderer = {
       for (let x = 0; x <= width; x += 60) {
         const wave = Math.sin(x * 0.015 + time * 0.8 + i) * 6;
         ctx.lineTo(x, yBase + wave);
+      }
+      ctx.stroke();
+    }
+
+    // Subtle cyan/teal roots along cave walls
+    ctx.strokeStyle = `rgba(20, 184, 166, ${rootPulse + 0.04})`;
+    for (const xBase of [26, width - 26]) {
+      ctx.beginPath();
+      ctx.moveTo(xBase, 70);
+      for (let y = 70; y <= height - 60; y += 50) {
+        const wave = Math.sin(y * 0.02 + time * 0.9) * 5;
+        ctx.lineTo(xBase + wave, y);
       }
       ctx.stroke();
     }

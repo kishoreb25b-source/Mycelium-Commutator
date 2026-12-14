@@ -39,3 +39,13 @@
 - Added `#screen-paused` overlay with **RESUME**, **RESTART**, and **MAIN MENU** buttons wired to `setState()`.
 - Added `drawPlaceholderNetwork()` in `js/renderer.js` to display a glowing start point, connected mycelium paths, junction nodes, destination, and energy-ball placeholder when in `GAME` or `PAUSED` state.
 - Updated `js/main.js` to track `elapsedTime` while in `GAME` state and reset it on **PLAY** or **RESTART**.
+
+## Phase 5 – Underground Fungal Grove Environment
+
+**Status:** Complete
+
+### Summary
+- Enhanced `js/renderer.js` with `drawCaveWalls()` for dark underground cave ceiling and side rock silhouettes with gentle sway.
+- Updated `drawBackground()` with darker central contrast and subtle animated teal/purple ambient lighting near the edges.
+- Extended `drawMyceliumTendrils()` with pulsing teal/cyan roots along both the ground and cave walls.
+- Kept all mushrooms, rock silhouettes, and roots outside the central network area so gameplay paths, junctions, start, destination, and energy ball remain clearly visible.
