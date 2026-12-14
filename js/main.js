@@ -54,6 +54,7 @@
   const bonusEl = document.getElementById("hud-bonus");
   const tutorialEl = document.getElementById("hud-tutorial");
   const gameOverReasonEl = document.getElementById("gameover-reason");
+  const gameOverScoreEl = document.getElementById("gameover-score");
   const winTitleEl = document.getElementById("win-title");
   const winMessageEl = document.getElementById("win-message");
   const winStatsEl = document.getElementById("win-stats");
@@ -546,12 +547,12 @@
     document.getElementById("btn-pause").addEventListener("click", () => setState(GAME_STATES.PAUSED));
     document.getElementById("btn-resume").addEventListener("click", () => setState(GAME_STATES.GAME));
     document.getElementById("btn-restart").addEventListener("click", () => {
-      resetGameplayPlaceholder();
+      loadLevel(gameState.currentLevelIndex);
       setState(GAME_STATES.GAME);
     });
     document.getElementById("btn-pause-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
     document.getElementById("btn-gameover-restart").addEventListener("click", () => {
-      resetGameplayPlaceholder();
+      loadLevel(gameState.currentLevelIndex);
       setState(GAME_STATES.GAME);
     });
     document.getElementById("btn-gameover-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
@@ -578,6 +579,9 @@
     if (gameOverReasonEl) {
       gameOverReasonEl.textContent = "Current entered a dangerous spore dead end.";
     }
+    if (gameOverScoreEl) {
+      gameOverScoreEl.innerHTML = `Final Score: <strong>${gameState.score}</strong>`;
+    }
     setState(GAME_STATES.GAME_OVER);
   }
 
@@ -586,6 +590,9 @@
     AudioManager.playEffect("gameover");
     if (gameOverReasonEl) {
       gameOverReasonEl.textContent = "Time expired before both chutes were filled.";
+    }
+    if (gameOverScoreEl) {
+      gameOverScoreEl.innerHTML = `Final Score: <strong>${gameState.score}</strong>`;
     }
     setState(GAME_STATES.GAME_OVER);
   }
@@ -691,12 +698,12 @@
       if (gameState.currentLevelIndex === 0) {
         gameState.unlockedLevelIndex = Math.max(gameState.unlockedLevelIndex, 1);
         renderLevelSelect();
-        if (winTitleEl) winTitleEl.textContent = "LEVEL COMPLETE";
-        if (winMessageEl) winMessageEl.textContent = "Both output chutes are at 100% supply!";
+        if (winTitleEl) winTitleEl.textContent = "LEVEL 1 COMPLETE";
+        if (winMessageEl) winMessageEl.textContent = `${LEVELS[0].title} — Both output chutes are at 100%!`;
         if (nextLevelBtn) nextLevelBtn.style.display = "inline-block";
       } else {
         if (winTitleEl) winTitleEl.textContent = "LEVEL 2 COMPLETE";
-        if (winMessageEl) winMessageEl.textContent = "Fungal Crossroads mastered! Both chutes are at 100%.";
+        if (winMessageEl) winMessageEl.textContent = `${LEVELS[1].title} — Both output chutes are at 100%!`;
         if (nextLevelBtn) nextLevelBtn.style.display = "none";
       }
       AudioManager.playEffect("win");

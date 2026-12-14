@@ -176,3 +176,12 @@
 - Added subtle underground cave ambience (`startAmbience()` / `stopAmbience()`) active only during `GAME` state.
 - Built the **SETTINGS** screen in `index.html` and `css/styles.css` with Sound ON/OFF, Ambience ON/OFF, and Master Volume slider, persisted to `localStorage` (`g1284_audio_settings`).
 - Integrated audio unlock on user interaction and event triggers in `js/main.js`.
+
+## Phase 19 – Pause, Resume, Restart, Win and Lose Screens
+
+**Status:** Complete
+
+### Summary
+- Updated `#screen-paused` (**RESTART LEVEL**) and `#screen-gameover` (**RETRY** and `#gameover-score`) in `index.html`.
+- Updated `btn-restart` and `btn-gameover-restart` in `js/main.js` to call `loadLevel(gameState.currentLevelIndex)` so restarting/retrying always reloads the active level while preserving unlocked progress and audio settings.
+- Updated `#screen-win` to display the completed level name (`LEVEL 1 COMPLETE` / `LEVEL 2 COMPLETE`) and `#screen-gameover` to display the failure reason and final score.
