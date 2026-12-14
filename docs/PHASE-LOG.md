@@ -29,3 +29,13 @@
 - Polished the main menu in `css/styles.css` with a subtle `titleGlow` animation, clearer button spacing, and stronger hover/focus-visible highlights.
 - Added responsive `@media (max-width: 600px)` rules so the menu card, title, and buttons scale cleanly on smaller screens without horizontal scrolling.
 - Preserved existing `setState()` and `showScreen()` navigation for **PLAY**, **HOW TO PLAY**, **SETTINGS**, and **BACK**.
+
+## Phase 4 – Gameplay Screen Layout & HUD
+
+**Status:** Complete
+
+### Summary
+- Replaced the `#screen-play` placeholder in `index.html` with a clean gameplay HUD (`LEVEL 1 – SPORE CAVERN`, timer `00:00`, objective message, **PAUSE** button, and bottom control hint).
+- Added `#screen-paused` overlay with **RESUME**, **RESTART**, and **MAIN MENU** buttons wired to `setState()`.
+- Added `drawPlaceholderNetwork()` in `js/renderer.js` to display a glowing start point, connected mycelium paths, junction nodes, destination, and energy-ball placeholder when in `GAME` or `PAUSED` state.
+- Updated `js/main.js` to track `elapsedTime` while in `GAME` state and reset it on **PLAY** or **RESTART**.

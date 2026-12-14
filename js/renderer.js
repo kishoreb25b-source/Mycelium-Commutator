@@ -16,6 +16,9 @@ const Renderer = {
     this.drawCavernHills(ctx, width, height);
     this.drawMyceliumTendrils(ctx, width, height, state.time);
     this.drawMushrooms(ctx, state.time);
+    if (state.currentState === "game" || state.currentState === "paused") {
+      this.drawPlaceholderNetwork(ctx, state.time);
+    }
     this.drawParticles(ctx, state.particles);
   },
 
@@ -122,6 +125,75 @@ const Renderer = {
 
       ctx.restore();
     }
+  },
+
+  drawPlaceholderNetwork(ctx, time) {
+    const start = { x: 180, y: 270 };
+    const j1 = { x: 380, y: 270 };
+    const j2 = { x: 580, y: 200 };
+    const j3 = { x: 580, y: 340 };
+    const exit = { x: 780, y: 270 };
+    const pulse = 0.85 + 0.15 * Math.sin(time * 3);
+
+    ctx.save();
+    ctx.lineCap = "round";
+
+    // Connected glowing paths
+    const segments = [
+      [start, j1],
+      [j1, j2],
+      [j1, j3],
+      [j2, exit],
+      [j3, exit]
+    ];
+
+    ctx.strokeStyle = "rgba(20, 184, 166, 0.55)";
+    ctx.shadowColor = "#2de2e6";
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 6;
+    for (const [a, b] of segments) {
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+
+    // Junction nodes
+    for (const node of [j1, j2, j3]) {
+      ctx.fillStyle = "#0a2422";
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Glowing starting point
+    ctx.fillStyle = "#14b8a6";
+    ctx.shadowColor = "#14b8a6";
+    ctx.shadowBlur = 14 * pulse;
+    ctx.beginPath();
+    ctx.arc(start.x, start.y, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glowing destination
+    ctx.fillStyle = "#a855f7";
+    ctx.shadowColor = "#a855f7";
+    ctx.shadowBlur = 18 * pulse;
+    ctx.beginPath();
+    ctx.arc(exit.x, exit.y, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Small energy-ball placeholder at start
+    ctx.fillStyle = "#e6fffb";
+    ctx.shadowColor = "#2de2e6";
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(start.x, start.y, 8 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   },
 
   drawParticles(ctx, particles) {

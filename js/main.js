@@ -22,13 +22,17 @@
   const screens = {
     [GAME_STATES.MENU]: document.getElementById("screen-menu"),
     [GAME_STATES.GAME]: document.getElementById("screen-play"),
+    [GAME_STATES.PAUSED]: document.getElementById("screen-paused"),
     [GAME_STATES.HOW_TO_PLAY]: document.getElementById("screen-howtoplay"),
     [GAME_STATES.SETTINGS]: document.getElementById("screen-settings")
   };
 
+  const timerEl = document.getElementById("hud-timer");
+
   const gameState = {
     currentState: GAME_STATES.MENU,
     time: 0,
+    elapsedTime: 0,
     particles: []
   };
 
@@ -62,10 +66,35 @@
     }
   }
 
+  function formatTime(seconds) {
+    const total = Math.floor(seconds);
+    const mins = String(Math.floor(total / 60)).padStart(2, "0");
+    const secs = String(total % 60).padStart(2, "0");
+    return `${mins}:${secs}`;
+  }
+
+  function resetGameplayPlaceholder() {
+    gameState.elapsedTime = 0;
+    if (timerEl) {
+      timerEl.textContent = "00:00";
+    }
+  }
+
   function setupNavigation() {
-    document.getElementById("btn-play").addEventListener("click", () => setState(GAME_STATES.GAME));
+    document.getElementById("btn-play").addEventListener("click", () => {
+      resetGameplayPlaceholder();
+      setState(GAME_STATES.GAME);
+    });
     document.getElementById("btn-howtoplay").addEventListener("click", () => setState(GAME_STATES.HOW_TO_PLAY));
     document.getElementById("btn-settings").addEventListener("click", () => setState(GAME_STATES.SETTINGS));
+
+    document.getElementById("btn-pause").addEventListener("click", () => setState(GAME_STATES.PAUSED));
+    document.getElementById("btn-resume").addEventListener("click", () => setState(GAME_STATES.GAME));
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      resetGameplayPlaceholder();
+      setState(GAME_STATES.GAME);
+    });
+    document.getElementById("btn-pause-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
 
     document.querySelectorAll(".btn-back").forEach((btn) => {
       btn.addEventListener("click", () => setState(GAME_STATES.MENU));
@@ -74,6 +103,13 @@
 
   function update(dt) {
     gameState.time += dt;
+
+    if (gameState.currentState === GAME_STATES.GAME) {
+      gameState.elapsedTime += dt;
+      if (timerEl) {
+        timerEl.textContent = formatTime(gameState.elapsedTime);
+      }
+    }
 
     for (const p of gameState.particles) {
       p.y -= p.speedY * dt;

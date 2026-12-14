@@ -24,12 +24,30 @@
         </div>
       </section>
 
-      <!-- Play Placeholder Screen -->
-      <section id="screen-play" class="ui-screen" aria-label="Play Screen">
+      <!-- Gameplay HUD Screen -->
+      <section id="screen-play" class="ui-screen ui-hud" aria-label="Gameplay Screen">
+        <header class="hud-top">
+          <div class="hud-group">
+            <span class="hud-pill hud-level">LEVEL 1 – SPORE CAVERN</span>
+            <span id="hud-timer" class="hud-pill hud-timer">00:00</span>
+          </div>
+          <p class="hud-objective">Guide the energy ball to the exit</p>
+          <button id="btn-pause" class="btn btn-secondary hud-btn" type="button">PAUSE</button>
+        </header>
+        <footer class="hud-bottom">
+          <span class="hud-instruction">Click a junction to switch paths</span>
+        </footer>
+      </section>
+
+      <!-- Pause Overlay Screen -->
+      <section id="screen-paused" class="ui-screen" aria-label="Paused Screen">
         <div class="placeholder-card">
-          <h2>PLAY</h2>
-          <p>Gameplay will be added in future phases.</p>
-          <button class="btn btn-secondary btn-back" type="button">BACK</button>
+          <h2>PAUSED</h2>
+          <nav class="menu-buttons" aria-label="Pause Menu">
+            <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+            <button id="btn-restart" class="btn btn-secondary" type="button">RESTART</button>
+            <button id="btn-pause-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
+          </nav>
         </div>
       </section>
 
