@@ -137,3 +137,13 @@
 - Added progressive tutorial hints in `#hud-tutorial` guiding the player to flip junctions, fill `CHUTE A` and `CHUTE B` to 100%, and avoid purple spore branches.
 - Added `#screen-win` (`LEVEL COMPLETE`) overlay in `index.html` with **NEXT LEVEL** (placeholder) and **MAIN MENU** buttons, triggered when both chutes reach 100% supply.
 - Added timer-expiry handling via `triggerTimeExpiredFailure()` using the existing `GAME_OVER` screen.
+
+## Phase 15 – Level 2: Complex Dual-Target Challenge
+
+**Status:** Complete
+
+### Summary
+- Added `LEVELS` configuration and `createHyphaeNetwork(levelIndex)` in `js/main.js` with Level 2 (`FUNGAL CROSSROADS`, 75s time limit).
+- Built Level 2's 5-junction network (`j1`–`j5`) with 3 dormant spore dead-end hazards (`spore1`, `spore2`, `spore3`) and dual output chutes (`exitA`, `exitB`).
+- Added `loadLevel(levelIndex)` and `unlockedLevelIndex` gating so Level 2 is only accessible after completing Level 1 via **NEXT LEVEL**.
+- Updated `#screen-win` to display **LEVEL 2 COMPLETE** (with **NEXT LEVEL** hidden) upon completing Level 2.

@@ -28,7 +28,7 @@
       <section id="screen-play" class="ui-screen ui-hud" aria-label="Gameplay Screen">
         <header class="hud-top">
           <div class="hud-group">
-            <span class="hud-pill hud-level">LEVEL 1 – SPORE CAVERN</span>
+            <span id="hud-level" class="hud-pill hud-level">LEVEL 1 – SPORE CAVERN</span>
             <span id="hud-timer" class="hud-pill hud-timer">01:00</span>
           </div>
           <p class="hud-objective">Fill CHUTE A and CHUTE B to 100%</p>
@@ -66,8 +66,8 @@
       <!-- Level Complete Overlay Screen -->
       <section id="screen-win" class="ui-screen" aria-label="Level Complete Screen">
         <div class="placeholder-card">
-          <h2>LEVEL COMPLETE</h2>
-          <p>Both output chutes are at 100% supply!</p>
+          <h2 id="win-title">LEVEL COMPLETE</h2>
+          <p id="win-message">Both output chutes are at 100% supply!</p>
           <nav class="menu-buttons" aria-label="Level Complete Menu">
             <button id="btn-next-level" class="btn btn-primary" type="button">NEXT LEVEL</button>
             <button id="btn-win-menu" class="btn btn-secondary" type="button">MAIN MENU</button>

@@ -7,7 +7,10 @@
   const PARTICLE_COLORS = ["#2de2e6", "#14b8a6", "#a855f7", "#67e8f9"];
   const JUNCTION_HIT_RADIUS = 28;
   const SUPPLY_RATE = 25;
-  const LEVEL_1_TIME_LIMIT = 60;
+  const LEVELS = [
+    { id: 1, title: "LEVEL 1 – SPORE CAVERN", timeLimit: 60 },
+    { id: 2, title: "LEVEL 2 – FUNGAL CROSSROADS", timeLimit: 75 }
+  ];
 
   const GAME_STATES = Object.freeze({
     MENU: "menu",
@@ -32,9 +35,13 @@
     [GAME_STATES.SETTINGS]: document.getElementById("screen-settings")
   };
 
+  const levelEl = document.getElementById("hud-level");
   const timerEl = document.getElementById("hud-timer");
   const tutorialEl = document.getElementById("hud-tutorial");
   const gameOverReasonEl = document.getElementById("gameover-reason");
+  const winTitleEl = document.getElementById("win-title");
+  const winMessageEl = document.getElementById("win-message");
+  const nextLevelBtn = document.getElementById("btn-next-level");
 
   const NODE_TYPES = Object.freeze({
     START: "start",
@@ -48,7 +55,38 @@
     FLIPPED: "flipped"
   });
 
-  function createHyphaeNetwork() {
+  function createHyphaeNetwork(levelIndex = 0) {
+    if (levelIndex === 1) {
+      return {
+        nodes: [
+          { id: "start", x: 150, y: 270, type: NODE_TYPES.START, energized: true },
+          { id: "j1", x: 300, y: 270, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
+          { id: "j2", x: 460, y: 185, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
+          { id: "j3", x: 460, y: 355, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
+          { id: "j4", x: 620, y: 185, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
+          { id: "j5", x: 620, y: 355, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
+          { id: "exitA", x: 780, y: 185, type: NODE_TYPES.EXIT, label: "CHUTE A", color: "#2de2e6", energized: false, supply: 0, targetSupply: 100 },
+          { id: "exitB", x: 780, y: 355, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 },
+          { id: "spore1", x: 460, y: 105, type: NODE_TYPES.SPORE, energized: false, phase: 0.3 },
+          { id: "spore2", x: 460, y: 435, type: NODE_TYPES.SPORE, energized: false, phase: 1.5 },
+          { id: "spore3", x: 620, y: 270, type: NODE_TYPES.SPORE, energized: false, phase: 2.6 }
+        ],
+        connections: [
+          { id: "c1", from: "start", to: "j1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c2", from: "j1", to: "j2", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c3", from: "j1", to: "j3", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c4", from: "j2", to: "j4", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c5", from: "j2", to: "spore1", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true },
+          { id: "c6", from: "j3", to: "j5", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c7", from: "j3", to: "spore2", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true },
+          { id: "c8", from: "j4", to: "exitA", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c9", from: "j4", to: "spore3", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true },
+          { id: "c10", from: "j5", to: "exitB", color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false },
+          { id: "c11", from: "j5", to: "spore3", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true }
+        ]
+      };
+    }
+
     return {
       nodes: [
         { id: "start", x: 180, y: 270, type: NODE_TYPES.START, energized: true },
@@ -130,10 +168,12 @@
 
   const gameState = {
     currentState: GAME_STATES.MENU,
+    currentLevelIndex: 0,
+    unlockedLevelIndex: 0,
     time: 0,
-    timeRemaining: LEVEL_1_TIME_LIMIT,
+    timeRemaining: LEVELS[0].timeLimit,
     particles: [],
-    network: createHyphaeNetwork(),
+    network: createHyphaeNetwork(0),
     currentParticles: createCurrentParticles(10),
     hoveredJunctionIndex: -1,
     selectedJunctionIndex: 0,
@@ -229,11 +269,24 @@
     gameState.rotor.pulse = 0;
   }
 
+  function loadLevel(levelIndex) {
+    if (levelIndex < 0 || levelIndex >= LEVELS.length) return;
+    if (levelIndex > gameState.unlockedLevelIndex) return;
+
+    gameState.currentLevelIndex = levelIndex;
+    gameState.network = createHyphaeNetwork(levelIndex);
+    resetGameplayPlaceholder();
+  }
+
   function resetGameplayPlaceholder() {
-    gameState.timeRemaining = LEVEL_1_TIME_LIMIT;
+    const level = LEVELS[gameState.currentLevelIndex] || LEVELS[0];
+    gameState.timeRemaining = level.timeLimit;
     gameState.hoveredJunctionIndex = -1;
     gameState.hazardFlash = 0;
     gameState.triggeredSporeId = null;
+    if (levelEl) {
+      levelEl.textContent = level.title;
+    }
     if (gameOverReasonEl) {
       gameOverReasonEl.textContent = "Current entered a dangerous spore dead end.";
     }
@@ -262,10 +315,12 @@
       gameState.brush.y = junctions[0].y;
       gameState.brush.targetX = junctions[0].x;
       gameState.brush.targetY = junctions[0].y;
+      gameState.rotor.x = junctions[0].x;
+      gameState.rotor.y = junctions[0].y - 75;
     }
     canvas.style.cursor = "default";
     if (timerEl) {
-      timerEl.textContent = formatTime(LEVEL_1_TIME_LIMIT);
+      timerEl.textContent = formatTime(level.timeLimit);
     }
     if (tutorialEl) {
       tutorialEl.textContent = "Click a junction or press SPACE to flip — fill CHUTE A & CHUTE B to 100%";
@@ -356,7 +411,7 @@
 
   function setupNavigation() {
     document.getElementById("btn-play").addEventListener("click", () => {
-      resetGameplayPlaceholder();
+      loadLevel(0);
       setState(GAME_STATES.GAME);
     });
     document.getElementById("btn-howtoplay").addEventListener("click", () => setState(GAME_STATES.HOW_TO_PLAY));
@@ -375,8 +430,10 @@
     });
     document.getElementById("btn-gameover-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
     document.getElementById("btn-next-level").addEventListener("click", () => {
-      resetGameplayPlaceholder();
-      setState(GAME_STATES.GAME);
+      if (gameState.unlockedLevelIndex >= 1) {
+        loadLevel(1);
+        setState(GAME_STATES.GAME);
+      }
     });
     document.getElementById("btn-win-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
 
@@ -445,6 +502,16 @@
     }
 
     if (exits.length > 0 && exits.every((n) => n.supply >= n.targetSupply)) {
+      if (gameState.currentLevelIndex === 0) {
+        gameState.unlockedLevelIndex = Math.max(gameState.unlockedLevelIndex, 1);
+        if (winTitleEl) winTitleEl.textContent = "LEVEL COMPLETE";
+        if (winMessageEl) winMessageEl.textContent = "Both output chutes are at 100% supply!";
+        if (nextLevelBtn) nextLevelBtn.style.display = "inline-block";
+      } else {
+        if (winTitleEl) winTitleEl.textContent = "LEVEL 2 COMPLETE";
+        if (winMessageEl) winMessageEl.textContent = "Fungal Crossroads mastered! Both chutes are at 100%.";
+        if (nextLevelBtn) nextLevelBtn.style.display = "none";
+      }
       setState(GAME_STATES.WIN);
       return;
     }
