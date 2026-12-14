@@ -220,15 +220,18 @@ const Renderer = {
     ctx.lineCap = "round";
 
     // Draw hyphae connections (active paths glow brightly, inactive remain dim)
-    for (const conn of network.connections) {
+    network.connections.forEach((conn, idx) => {
       const fromNode = nodeById.get(conn.from);
       const toNode = nodeById.get(conn.to);
-      if (!fromNode || !toNode) continue;
+      if (!fromNode || !toNode) return;
 
       if (conn.active) {
-        ctx.strokeStyle = conn.isHazard ? "rgba(217, 70, 239, 0.8)" : "rgba(45, 226, 230, 0.85)";
+        const pathPulse = 0.78 + 0.16 * Math.sin(time * 5 + idx);
+        ctx.strokeStyle = conn.isHazard
+          ? `rgba(217, 70, 239, ${pathPulse})`
+          : `rgba(45, 226, 230, ${pathPulse})`;
         ctx.shadowColor = conn.glow;
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 14 + 4 * Math.sin(time * 5 + idx);
         ctx.lineWidth = conn.width;
       } else {
         ctx.strokeStyle = conn.isHazard ? "rgba(168, 85, 247, 0.18)" : "rgba(20, 184, 166, 0.2)";
@@ -240,9 +243,9 @@ const Renderer = {
       ctx.moveTo(fromNode.x, fromNode.y);
       ctx.lineTo(toNode.x, toNode.y);
       ctx.stroke();
-    }
+    });
 
-    // Draw moving current particles along active connections
+    // Draw moving current particles with a soft glowing trail along active connections
     if (state.currentParticles) {
       for (const p of state.currentParticles) {
         const conn = network.connections[p.connIndex];
@@ -251,12 +254,24 @@ const Renderer = {
         const toNode = nodeById.get(conn.to);
         if (!fromNode || !toNode) continue;
 
-        const px = fromNode.x + (toNode.x - fromNode.x) * p.t;
-        const py = fromNode.y + (toNode.y - fromNode.y) * p.t;
+        const dx = toNode.x - fromNode.x;
+        const dy = toNode.y - fromNode.y;
+        const px = fromNode.x + dx * p.t;
+        const py = fromNode.y + dy * p.t;
+        const trailT = Math.max(0, p.t - 0.08);
+        const tx = fromNode.x + dx * trailT;
+        const ty = fromNode.y + dy * trailT;
 
         ctx.save();
+        ctx.strokeStyle = conn.isHazard ? "rgba(240, 171, 252, 0.55)" : "rgba(45, 226, 230, 0.55)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
         ctx.fillStyle = "#e6fffb";
-        ctx.shadowColor = "#2de2e6";
+        ctx.shadowColor = conn.isHazard ? "#f0abfc" : "#2de2e6";
         ctx.shadowBlur = 12;
         ctx.beginPath();
         ctx.arc(px, py, 4, 0, Math.PI * 2);
@@ -338,16 +353,22 @@ const Renderer = {
 
         ctx.fillStyle = chuteColor;
         ctx.shadowColor = chuteColor;
-        ctx.shadowBlur = node.energized ? 22 * pulse : 10;
+        ctx.shadowBlur = (10 + ratio * 16) * (node.energized ? pulse : 1);
         ctx.beginPath();
         ctx.arc(node.x, node.y, 18, 0, Math.PI * 2);
         ctx.fill();
 
-        if (node.energized) {
-          ctx.strokeStyle = "#e6fffb";
-          ctx.lineWidth = 2.5;
+        if (node.energized && !isFull) {
+          ctx.strokeStyle = "rgba(230, 255, 251, 0.85)";
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(node.x, node.y, 22, 0, Math.PI * 2);
+          ctx.arc(node.x, node.y, 21 + 3 * pulse, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (isFull) {
+          ctx.strokeStyle = "#e6fffb";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 23, 0, Math.PI * 2);
           ctx.stroke();
         }
 

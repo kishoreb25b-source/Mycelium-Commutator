@@ -195,3 +195,12 @@
 - Persisted `unlockedLevelIndex` and per-level `{ bestScore, completed }` with validation and safe defaults.
 - Updated `#screen-win` to display `NEW BEST!` when beating a previous record, and updated `renderLevelSelect()` to show each level's best score and completion status.
 - Added **RESET PROGRESS** (`#btn-reset-progress`) in `#screen-settings` with confirmation.
+
+## Phase 21 – Visual Effects and Electrical Feedback
+
+**Status:** Complete
+
+### Summary
+- Added glowing trails behind moving current particles and subtle animated pulses along active connections in `js/renderer.js`.
+- Enhanced output chute visuals with supply-scaled glow, a pulsing filling ring when energized, and a solid `#e6fffb` completion ring at 100%.
+- Preserved lightweight rendering with zero per-frame allocations and existing pause/win/loss freeze behavior.
