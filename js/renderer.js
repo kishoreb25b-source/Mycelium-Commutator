@@ -135,6 +135,11 @@ const Renderer = {
       }
       ctx.stroke();
     }
+    // Draw rotating rotor near central commutator junction
+    if (state.rotor) {
+      this.drawRotor(ctx, state.rotor, pulse);
+    }
+
     // Draw brush indicator around the selected junction
     if (state.brush) {
       ctx.save();
@@ -330,6 +335,11 @@ const Renderer = {
       }
     }
 
+    // Draw rotating rotor near central commutator junction
+    if (state.rotor) {
+      this.drawRotor(ctx, state.rotor, pulse);
+    }
+
     // Draw brush indicator around the selected junction
     if (state.brush) {
       ctx.save();
@@ -343,6 +353,58 @@ const Renderer = {
       ctx.stroke();
       ctx.restore();
     }
+
+    ctx.restore();
+  },
+
+  drawRotor(ctx, rotor, pulse) {
+    ctx.save();
+    ctx.translate(rotor.x, rotor.y);
+
+    // Subtle outer glow
+    const glowStrength = 12 * pulse + rotor.pulse * 14;
+    ctx.strokeStyle = rotor.pulse > 0 ? "#2de2e6" : "rgba(20, 184, 166, 0.55)";
+    ctx.shadowColor = "#2de2e6";
+    ctx.shadowBlur = glowStrength;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 26 + rotor.pulse * 4, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rotating mechanical ring and spokes
+    ctx.save();
+    ctx.rotate(rotor.angle);
+    ctx.strokeStyle = "#14b8a6";
+    ctx.fillStyle = "#071b1a";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    for (let i = 0; i < 4; i++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.strokeStyle = i % 2 === 0 ? "#2de2e6" : "#a855f7";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(22, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Directional routing indicator
+    ctx.save();
+    ctx.rotate(rotor.orientationAngle);
+    ctx.strokeStyle = "#e6fffb";
+    ctx.shadowColor = "#2de2e6";
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-6, 0);
+    ctx.lineTo(14, 0);
+    ctx.stroke();
+    ctx.restore();
 
     ctx.restore();
   },

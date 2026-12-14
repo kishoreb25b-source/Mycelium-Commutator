@@ -88,3 +88,14 @@
 - Added `updateCurrentRouting(network)` in `js/main.js` to compute active paths from `start` based on each junction's `NORMAL` or `FLIPPED` state.
 - Added a fixed pool of `currentParticles` updated in `update(dt)` (paused when `PAUSED`, reset on `PLAY` / `RESTART`).
 - Updated `Renderer.drawPlaceholderNetwork()` in `js/renderer.js` to render active paths brightly, inactive paths dimly, and moving cyan current particles along active connections.
+- Verified and refined `updateCurrentParticles()` in `js/main.js` so particles traverse strictly through shared nodes (`c.from === currentConn.to`) and restart at `start` when reaching `exit` or an inactive path.
+
+## Phase 10 – Rotating Rotor System
+
+**Status:** Complete
+
+### Summary
+- Added `gameState.rotor` in `js/main.js` positioned at `(380, 195)` above the central commutator junction `j1`.
+- Implemented delta-time continuous rotation (`rotor.angle`) and smooth orientation interpolation (`rotor.orientationAngle`) that pause when `PAUSED` and reset on `PLAY` / `RESTART`.
+- Connected `syncRotorToJunction()` to `j1` so flipping `j1` updates the rotor's routing pointer and triggers a brief `rotor.pulse`.
+- Added `Renderer.drawRotor()` in `js/renderer.js` with a glowing cyan/teal/purple mechanical ring, spokes, and directional pointer.

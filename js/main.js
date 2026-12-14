@@ -104,8 +104,8 @@
     const list = [];
     for (let i = 0; i < count; i++) {
       list.push({
-        connIndex: i % 5,
-        t: (i % 5) * 0.2,
+        connIndex: 0,
+        t: (i * 0.1) % 1,
         speed: 0.75
       });
     }
@@ -130,6 +130,15 @@
       y: 270,
       targetX: 380,
       targetY: 270
+    },
+    rotor: {
+      x: 380,
+      y: 195,
+      angle: 0,
+      speed: 1.4,
+      orientationAngle: -0.45,
+      targetOrientationAngle: -0.45,
+      pulse: 0
     }
   };
 
@@ -178,6 +187,13 @@
     gameState.brush.targetY = junctions[index].y;
   }
 
+  function syncRotorToJunction(network) {
+    const central = network.nodes.find((n) => n.id === "j1");
+    if (!central) return;
+    gameState.rotor.targetOrientationAngle =
+      central.state === JUNCTION_STATES.FLIPPED ? 0.45 : -0.45;
+  }
+
   function activateJunction(index) {
     const junctions = getJunctionNodes(gameState.network);
     const junction = junctions[index];
@@ -188,7 +204,15 @@
         ? JUNCTION_STATES.FLIPPED
         : JUNCTION_STATES.NORMAL;
     junction.flipPulse = 1;
+    if (junction.id === "j1") {
+      gameState.rotor.pulse = 1;
+    }
+    syncRotorToJunction(gameState.network);
     updateCurrentRouting(gameState.network);
+    syncRotorToJunction(gameState.network);
+    gameState.rotor.angle = 0;
+    gameState.rotor.orientationAngle = gameState.rotor.targetOrientationAngle;
+    gameState.rotor.pulse = 0;
   }
 
   function resetGameplayPlaceholder() {
@@ -200,6 +224,10 @@
       junction.flipPulse = 0;
     }
     updateCurrentRouting(gameState.network);
+    syncRotorToJunction(gameState.network);
+    gameState.rotor.angle = 0;
+    gameState.rotor.orientationAngle = gameState.rotor.targetOrientationAngle;
+    gameState.rotor.pulse = 0;
     gameState.currentParticles.forEach((p, i) => {
       p.connIndex = 0;
       p.t = (i * 0.1) % 1;
@@ -322,20 +350,26 @@
 
   function updateCurrentParticles(dt) {
     const connections = gameState.network.connections;
-    const activeIndices = [];
-    for (let i = 0; i < connections.length; i++) {
-      if (connections[i].active) activeIndices.push(i);
-    }
-    if (activeIndices.length === 0) return;
+    const startConnIndex = connections.findIndex((c) => c.active && c.from === "start");
+    if (startConnIndex < 0) return;
 
     for (let i = 0; i < gameState.currentParticles.length; i++) {
       const p = gameState.currentParticles[i];
+      const currentConn = connections[p.connIndex];
+
+      if (!currentConn || !currentConn.active) {
+        p.connIndex = startConnIndex;
+        p.t = 0;
+        continue;
+      }
+
       p.t += p.speed * dt;
-      if (p.t >= 1 || !connections[p.connIndex] || !connections[p.connIndex].active) {
+      if (p.t >= 1) {
         p.t %= 1;
-        const pos = activeIndices.indexOf(p.connIndex);
-        const nextPos = pos >= 0 ? (pos + 1) % activeIndices.length : i % activeIndices.length;
-        p.connIndex = activeIndices[nextPos];
+        const nextIndex = connections.findIndex(
+          (c) => c.active && c.from === currentConn.to
+        );
+        p.connIndex = nextIndex >= 0 ? nextIndex : startConnIndex;
       }
     }
   }
@@ -360,6 +394,14 @@
       }
 
       updateCurrentParticles(dt);
+
+      const rotor = gameState.rotor;
+      rotor.angle = (rotor.angle + rotor.speed * dt) % (Math.PI * 2);
+      rotor.orientationAngle +=
+        (rotor.targetOrientationAngle - rotor.orientationAngle) * Math.min(1, dt * 10);
+      if (rotor.pulse > 0) {
+        rotor.pulse = Math.max(0, rotor.pulse - dt * 3.5);
+      }
     }
 
     for (const p of gameState.particles) {
@@ -403,6 +445,10 @@
     AudioManager.init();
     gameState.particles = createParticles();
     updateCurrentRouting(gameState.network);
+    syncRotorToJunction(gameState.network);
+    gameState.rotor.angle = 0;
+    gameState.rotor.orientationAngle = gameState.rotor.targetOrientationAngle;
+    gameState.rotor.pulse = 0;
     setupNavigation();
     setupInput();
     setState(GAME_STATES.MENU);
