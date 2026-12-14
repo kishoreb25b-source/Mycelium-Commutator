@@ -232,3 +232,12 @@
 - Audited Level 1 (`60s`) and Level 2 (`75s`) routing, `SUPPLY_RATE` (`25/sec`, 4s per chute), spore hazard collision, score deduplication (`awardedSupply`, `fullBonusAwarded`), and `localStorage` error handling.
 - Verified single `requestAnimationFrame` loop (`loopStarted` guard), one-time listener registration in `init()`, and clean state resets in `loadLevel()` / `resetGameplayPlaceholder()`.
 - No critical bugs or balance issues required code changes.
+
+## Phase 25 – Final Testing, Optimization and Documentation
+
+**Status:** Complete
+
+### Summary
+- Completed final code review of `index.html`, `css/styles.css`, `js/main.js`, `js/renderer.js`, and `js/audio.js`.
+- Updated `README.md` with full gameplay objective, controls, level descriptions, scoring rules, and local setup instructions.
+- Confirmed zero external dependencies and clean separation of state, rendering, and audio.
