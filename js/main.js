@@ -36,13 +36,18 @@
     EXIT: "exit"
   });
 
+  const JUNCTION_STATES = Object.freeze({
+    NORMAL: "normal",
+    FLIPPED: "flipped"
+  });
+
   function createHyphaeNetwork() {
     return {
       nodes: [
         { id: "start", x: 180, y: 270, type: NODE_TYPES.START },
-        { id: "j1", x: 380, y: 270, type: NODE_TYPES.JUNCTION },
-        { id: "j2", x: 580, y: 195, type: NODE_TYPES.JUNCTION },
-        { id: "j3", x: 580, y: 345, type: NODE_TYPES.JUNCTION },
+        { id: "j1", x: 380, y: 270, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0 },
+        { id: "j2", x: 580, y: 195, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0 },
+        { id: "j3", x: 580, y: 345, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0 },
         { id: "exit", x: 780, y: 270, type: NODE_TYPES.EXIT }
       ],
       connections: [
@@ -66,7 +71,13 @@
     particles: [],
     network: createHyphaeNetwork(),
     hoveredJunctionIndex: -1,
-    selectedJunctionIndex: -1
+    selectedJunctionIndex: 0,
+    brush: {
+      x: 380,
+      y: 270,
+      targetX: 380,
+      targetY: 270
+    }
   };
 
   function createParticles() {
@@ -106,10 +117,41 @@
     return `${mins}:${secs}`;
   }
 
+  function moveBrushToJunction(index) {
+    const junctions = getJunctionNodes(gameState.network);
+    if (index < 0 || index >= junctions.length) return;
+    gameState.selectedJunctionIndex = index;
+    gameState.brush.targetX = junctions[index].x;
+    gameState.brush.targetY = junctions[index].y;
+  }
+
+  function activateJunction(index) {
+    const junctions = getJunctionNodes(gameState.network);
+    const junction = junctions[index];
+    if (!junction) return;
+
+    junction.state =
+      junction.state === JUNCTION_STATES.NORMAL
+        ? JUNCTION_STATES.FLIPPED
+        : JUNCTION_STATES.NORMAL;
+    junction.flipPulse = 1;
+  }
+
   function resetGameplayPlaceholder() {
     gameState.elapsedTime = 0;
     gameState.hoveredJunctionIndex = -1;
-    gameState.selectedJunctionIndex = -1;
+    const junctions = getJunctionNodes(gameState.network);
+    for (const junction of junctions) {
+      junction.state = JUNCTION_STATES.NORMAL;
+      junction.flipPulse = 0;
+    }
+    if (junctions.length > 0) {
+      gameState.selectedJunctionIndex = 0;
+      gameState.brush.x = junctions[0].x;
+      gameState.brush.y = junctions[0].y;
+      gameState.brush.targetX = junctions[0].x;
+      gameState.brush.targetY = junctions[0].y;
+    }
     canvas.style.cursor = "default";
     if (timerEl) {
       timerEl.textContent = "00:00";
@@ -163,15 +205,9 @@
     const pos = getCanvasCoordinates(event);
     const index = findNearestJunction(pos.x, pos.y);
     if (index >= 0) {
-      gameState.selectedJunctionIndex = index;
+      moveBrushToJunction(index);
+      activateJunction(index);
     }
-  }
-
-  function cycleJunctionSelection() {
-    const junctions = getJunctionNodes(gameState.network);
-    if (junctions.length === 0) return;
-    gameState.selectedJunctionIndex =
-      (gameState.selectedJunctionIndex + 1) % junctions.length;
   }
 
   function handleKeyDown(event) {
@@ -187,7 +223,10 @@
 
     if (state === GAME_STATES.GAME && event.code === "Space") {
       event.preventDefault();
-      cycleJunctionSelection();
+      if (gameState.selectedJunctionIndex < 0) {
+        moveBrushToJunction(0);
+      }
+      activateJunction(gameState.selectedJunctionIndex);
     }
   }
 
@@ -229,6 +268,16 @@
       gameState.elapsedTime += dt;
       if (timerEl) {
         timerEl.textContent = formatTime(gameState.elapsedTime);
+      }
+
+      const brushFollow = Math.min(1, dt * 14);
+      gameState.brush.x += (gameState.brush.targetX - gameState.brush.x) * brushFollow;
+      gameState.brush.y += (gameState.brush.targetY - gameState.brush.y) * brushFollow;
+
+      for (const junction of getJunctionNodes(gameState.network)) {
+        if (junction.flipPulse > 0) {
+          junction.flipPulse = Math.max(0, junction.flipPulse - dt * 3.5);
+        }
       }
     }
 

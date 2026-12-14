@@ -69,3 +69,13 @@
 - Represented nodes with `{ id, x, y, type }` and connections with `{ id, from, to, color, glow, width }`.
 - Updated `findNearestJunction()` and `cycleJunctionSelection()` to read from `getJunctionNodes(gameState.network)`.
 - Updated `Renderer.drawPlaceholderNetwork()` in `js/renderer.js` to render connections and nodes directly from `state.network` while preserving hover and selection highlights.
+
+## Phase 8 – Flip-Driven Brush Contact Mechanic
+
+**Status:** Complete
+
+### Summary
+- Added `JUNCTION_STATES` (`NORMAL`, `FLIPPED`) and stored `state` and `flipPulse` on each junction node in `js/main.js`.
+- Added a smooth-moving brush (`gameState.brush`) with `moveBrushToJunction()` and `activateJunction()`.
+- Clicking a junction moves the brush and flips its state; pressing `Space` activates the currently selected junction; `P` toggles pause.
+- Updated `Renderer.drawPlaceholderNetwork()` in `js/renderer.js` to show distinct `NORMAL` (purple, horizontal bar) and `FLIPPED` (cyan, rotated bar) visuals, flip pulse rings, and the dashed cyan brush indicator.

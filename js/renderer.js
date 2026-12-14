@@ -135,6 +135,20 @@ const Renderer = {
       }
       ctx.stroke();
     }
+    // Draw brush indicator around the selected junction
+    if (state.brush) {
+      ctx.save();
+      ctx.strokeStyle = "#2de2e6";
+      ctx.shadowColor = "#2de2e6";
+      ctx.shadowBlur = 16 * pulse;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.arc(state.brush.x, state.brush.y, 21 + pulse * 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.restore();
   },
 
@@ -215,27 +229,51 @@ const Renderer = {
     for (const node of network.nodes) {
       if (node.type === "junction") {
         const isHovered = junctionIndex === state.hoveredJunctionIndex;
-        const isSelected = junctionIndex === state.selectedJunctionIndex;
+        const isFlipped = node.state === "flipped";
 
-        if (isHovered || isSelected) {
+        if (node.flipPulse > 0) {
           ctx.save();
-          ctx.strokeStyle = isSelected ? "#2de2e6" : "rgba(45, 226, 230, 0.7)";
-          ctx.shadowColor = "#2de2e6";
-          ctx.shadowBlur = isSelected ? 18 * pulse : 12;
-          ctx.lineWidth = isSelected ? 3 : 2;
+          ctx.strokeStyle = isFlipped ? "#2de2e6" : "#a855f7";
+          ctx.globalAlpha = node.flipPulse * 0.85;
+          ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.arc(node.x, node.y, isSelected ? 18 + 2 * pulse : 17, 0, Math.PI * 2);
+          ctx.arc(node.x, node.y, 14 + (1 - node.flipPulse) * 18, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
 
-        ctx.fillStyle = isSelected ? "#113835" : "#0a2422";
-        ctx.strokeStyle = isSelected ? "#2de2e6" : "#a855f7";
+        if (isHovered) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(45, 226, 230, 0.65)";
+          ctx.shadowColor = "#2de2e6";
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 17, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = isFlipped ? "#0d3533" : "#0a2422";
+        ctx.strokeStyle = isFlipped ? "#2de2e6" : "#a855f7";
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(node.x, node.y, 12, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+
+        // Inner commutator bar showing NORMAL vs FLIPPED orientation
+        ctx.save();
+        ctx.translate(node.x, node.y);
+        ctx.rotate(isFlipped ? Math.PI / 4 : 0);
+        ctx.strokeStyle = isFlipped ? "#e6fffb" : "#c084fc";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(6, 0);
+        ctx.stroke();
+        ctx.restore();
+
         junctionIndex++;
       } else if (node.type === "start") {
         ctx.fillStyle = "#14b8a6";
@@ -260,6 +298,20 @@ const Renderer = {
         ctx.arc(node.x, node.y, 18, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    // Draw brush indicator around the selected junction
+    if (state.brush) {
+      ctx.save();
+      ctx.strokeStyle = "#2de2e6";
+      ctx.shadowColor = "#2de2e6";
+      ctx.shadowBlur = 16 * pulse;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.arc(state.brush.x, state.brush.y, 21 + pulse * 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     ctx.restore();
