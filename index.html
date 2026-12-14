@@ -31,11 +31,14 @@
           <div class="hud-group">
             <span id="hud-level" class="hud-pill hud-level">LEVEL 1 – SPORE CAVERN</span>
             <span id="hud-timer" class="hud-pill hud-timer">01:00</span>
+            <span id="hud-score" class="hud-pill hud-score">SCORE: 0</span>
+            <span id="hud-chutes" class="hud-pill hud-chutes">A: 0% | B: 0%</span>
           </div>
           <p class="hud-objective">Fill CHUTE A and CHUTE B to 100%</p>
           <button id="btn-pause" class="btn btn-secondary hud-btn" type="button">PAUSE</button>
         </header>
         <footer class="hud-bottom">
+          <span id="hud-bonus" class="hud-bonus" aria-live="polite"></span>
           <span id="hud-tutorial" class="hud-instruction">Click a junction or press SPACE to flip — avoid purple spores</span>
         </footer>
       </section>
@@ -69,6 +72,7 @@
         <div class="placeholder-card">
           <h2 id="win-title">LEVEL COMPLETE</h2>
           <p id="win-message">Both output chutes are at 100% supply!</p>
+          <div id="win-stats" class="win-stats"></div>
           <nav class="menu-buttons" aria-label="Level Complete Menu">
             <button id="btn-next-level" class="btn btn-primary" type="button">NEXT LEVEL</button>
             <button id="btn-win-levels" class="btn btn-secondary" type="button">LEVEL SELECT</button>

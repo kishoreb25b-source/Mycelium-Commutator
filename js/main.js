@@ -49,10 +49,14 @@
 
   const levelEl = document.getElementById("hud-level");
   const timerEl = document.getElementById("hud-timer");
+  const scoreEl = document.getElementById("hud-score");
+  const chutesEl = document.getElementById("hud-chutes");
+  const bonusEl = document.getElementById("hud-bonus");
   const tutorialEl = document.getElementById("hud-tutorial");
   const gameOverReasonEl = document.getElementById("gameover-reason");
   const winTitleEl = document.getElementById("win-title");
   const winMessageEl = document.getElementById("win-message");
+  const winStatsEl = document.getElementById("win-stats");
   const nextLevelBtn = document.getElementById("btn-next-level");
   const levelListEl = document.getElementById("level-list");
 
@@ -185,6 +189,8 @@
     unlockedLevelIndex: 0,
     time: 0,
     timeRemaining: LEVELS[0].timeLimit,
+    score: 0,
+    bonusTimer: 0,
     particles: [],
     network: createHyphaeNetwork(0),
     currentParticles: createCurrentParticles(10),
@@ -327,11 +333,23 @@
   function resetGameplayPlaceholder() {
     const level = LEVELS[gameState.currentLevelIndex] || LEVELS[0];
     gameState.timeRemaining = level.timeLimit;
+    gameState.score = 0;
+    gameState.bonusTimer = 0;
     gameState.hoveredJunctionIndex = -1;
     gameState.hazardFlash = 0;
     gameState.triggeredSporeId = null;
     if (levelEl) {
       levelEl.textContent = level.title;
+    }
+    if (scoreEl) {
+      scoreEl.textContent = "SCORE: 0";
+    }
+    if (chutesEl) {
+      chutesEl.textContent = "A: 0% | B: 0%";
+    }
+    if (bonusEl) {
+      bonusEl.classList.remove("visible");
+      bonusEl.textContent = "";
     }
     if (gameOverReasonEl) {
       gameOverReasonEl.textContent = "Current entered a dangerous spore dead end.";
@@ -344,6 +362,8 @@
     for (const node of gameState.network.nodes) {
       if (node.type === NODE_TYPES.EXIT) {
         node.supply = 0;
+        node.awardedSupply = 0;
+        node.fullBonusAwarded = false;
       }
     }
     updateCurrentRouting(gameState.network);
@@ -541,15 +561,69 @@
     }
   }
 
+  function showBonusNotification(text) {
+    if (!bonusEl) return;
+    bonusEl.textContent = text;
+    bonusEl.classList.add("visible");
+    gameState.bonusTimer = 2.0;
+  }
+
+  function getPerformanceRating(timeRemaining) {
+    if (timeRemaining >= 35) return "EXCELLENT";
+    if (timeRemaining >= 20) return "GREAT";
+    return "GOOD";
+  }
+
   function updateOutputSupply(network, dt) {
+    if (gameState.currentState !== GAME_STATES.GAME) return;
+
     const exits = network.nodes.filter((n) => n.type === NODE_TYPES.EXIT);
     for (const node of exits) {
       if (node.energized && node.supply < node.targetSupply) {
         node.supply = Math.min(node.targetSupply, node.supply + SUPPLY_RATE * dt);
       }
+
+      const wholeSupply = Math.floor(node.supply);
+      const prevAwarded = node.awardedSupply || 0;
+      if (wholeSupply > prevAwarded) {
+        gameState.score += (wholeSupply - prevAwarded) * 10;
+        node.awardedSupply = wholeSupply;
+      }
+
+      if (node.supply >= node.targetSupply && !node.fullBonusAwarded) {
+        node.fullBonusAwarded = true;
+        gameState.score += 250;
+        showBonusNotification(`+250 ${node.label} FULL!`);
+      }
+    }
+
+    if (scoreEl) {
+      scoreEl.textContent = `SCORE: ${gameState.score}`;
+    }
+    if (chutesEl && exits.length >= 2) {
+      const aPct = Math.round(exits[0].supply);
+      const bPct = Math.round(exits[1].supply);
+      chutesEl.textContent = `A: ${aPct}% | B: ${bPct}%`;
     }
 
     if (exits.length > 0 && exits.every((n) => n.supply >= n.targetSupply)) {
+      const timeBonus = Math.ceil(gameState.timeRemaining) * 15;
+      const completionBonus = 500;
+      gameState.score += completionBonus + timeBonus;
+      if (scoreEl) {
+        scoreEl.textContent = `SCORE: ${gameState.score}`;
+      }
+
+      const rating = getPerformanceRating(gameState.timeRemaining);
+      if (winStatsEl) {
+        winStatsEl.innerHTML = `
+          <div>Final Score: <strong>${gameState.score}</strong></div>
+          <div>Time Remaining: <strong>${formatTime(Math.ceil(gameState.timeRemaining))}</strong> (+${timeBonus} bonus)</div>
+          <div>Chute A: <strong>100%</strong> | Chute B: <strong>100%</strong></div>
+          <div>Rating: <strong>${rating}</strong></div>
+        `;
+      }
+
       if (gameState.currentLevelIndex === 0) {
         gameState.unlockedLevelIndex = Math.max(gameState.unlockedLevelIndex, 1);
         renderLevelSelect();
@@ -613,6 +687,13 @@
         (rotor.targetOrientationAngle - rotor.orientationAngle) * Math.min(1, dt * 10);
       if (rotor.pulse > 0) {
         rotor.pulse = Math.max(0, rotor.pulse - dt * 3.5);
+      }
+
+      if (gameState.bonusTimer > 0) {
+        gameState.bonusTimer = Math.max(0, gameState.bonusTimer - dt);
+        if (gameState.bonusTimer === 0 && bonusEl) {
+          bonusEl.classList.remove("visible");
+        }
       }
     }
 

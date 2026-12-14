@@ -242,7 +242,45 @@ body {
 
 .hud-bottom {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-score {
+  color: #e6fffb;
+}
+
+.hud-chutes {
+  color: var(--text-muted);
+}
+
+.hud-bonus {
+  opacity: 0;
+  transform: translateY(4px);
+  background: rgba(20, 184, 166, 0.9);
+  color: #041312;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hud-bonus.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.win-stats {
+  background: rgba(4, 17, 16, 0.75);
+  border: 1px solid rgba(45, 226, 230, 0.3);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-muted);
 }
 
 .hud-instruction {

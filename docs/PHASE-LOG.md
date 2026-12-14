@@ -157,3 +157,12 @@
 - Styled `.level-list`, `.level-item`, `.level-item.locked`, and `.level-status` in `css/styles.css`.
 - Added `renderLevelSelect()` in `js/main.js` showing Level 1 (`UNLOCKED`) and Level 2 (`LOCKED` until Level 1 is completed), updating immediately upon level completion.
 - Kept **PLAY** starting Level 1 and `loadLevel(levelIndex)` resetting all level-specific state for clean replays.
+
+## Phase 17 – Score, Timer, and Performance HUD
+
+**Status:** Complete
+
+### Summary
+- Added `#hud-score`, `#hud-chutes`, `#hud-bonus`, and `#win-stats` to `index.html` and styled them in `css/styles.css`.
+- Implemented score tracking in `js/main.js`: `10` pts per `1%` supply (`awardedSupply` prevents duplicate per-frame awards), `+250` per full chute, `+500` completion bonus, and `+15` pts per remaining second.
+- Added performance ratings (`EXCELLENT`, `GREAT`, `GOOD`) and final stats on `#screen-win`, with score updates blocked outside `GAME` state and reset on restart/replay.
