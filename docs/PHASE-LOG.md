@@ -20,3 +20,12 @@
 - Organized screen transitions via `setState(nextState)` and `showScreen(state)` without creating duplicate animation loops.
 - Verified that a single `requestAnimationFrame` loop runs with delta-time (`dt`) updates separated from `Renderer.render(...)`.
 - Confirmed `js/renderer.js` keeps all background, mushroom, tendril, and particle rendering inside the 960 × 540 canvas.
+
+## Phase 3 – Main Menu Design & Navigation Polish
+
+**Status:** Complete
+
+### Summary
+- Polished the main menu in `css/styles.css` with a subtle `titleGlow` animation, clearer button spacing, and stronger hover/focus-visible highlights.
+- Added responsive `@media (max-width: 600px)` rules so the menu card, title, and buttons scale cleanly on smaller screens without horizontal scrolling.
+- Preserved existing `setState()` and `showScreen()` navigation for **PLAY**, **HOW TO PLAY**, **SETTINGS**, and **BACK**.

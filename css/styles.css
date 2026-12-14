@@ -96,18 +96,34 @@ body {
   line-height: 1.15;
   margin-bottom: 24px;
   color: var(--text-main);
-  text-shadow: 0 0 14px rgba(45, 226, 230, 0.55);
+  text-shadow:
+    0 0 12px rgba(45, 226, 230, 0.55),
+    0 0 26px rgba(168, 85, 247, 0.35);
+  animation: titleGlow 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+  from {
+    text-shadow:
+      0 0 10px rgba(45, 226, 230, 0.45),
+      0 0 20px rgba(168, 85, 247, 0.25);
+  }
+  to {
+    text-shadow:
+      0 0 16px rgba(45, 226, 230, 0.75),
+      0 0 32px rgba(168, 85, 247, 0.5);
+  }
 }
 
 .menu-buttons {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .btn {
   appearance: none;
-  border: 1px solid rgba(45, 226, 230, 0.5);
+  border: 1px solid rgba(45, 226, 230, 0.45);
   border-radius: 10px;
   padding: 12px 20px;
   font-size: 1rem;
@@ -115,14 +131,17 @@ body {
   letter-spacing: 0.08em;
   color: var(--text-main);
   cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
 .btn:hover,
 .btn:focus-visible {
   transform: translateY(-2px);
   outline: none;
-  box-shadow: 0 0 16px rgba(45, 226, 230, 0.45);
+  border-color: var(--accent-cyan);
+  box-shadow:
+    0 0 16px rgba(45, 226, 230, 0.5),
+    inset 0 0 8px rgba(45, 226, 230, 0.18);
 }
 
 .btn:active {
@@ -166,4 +185,29 @@ body {
 .btn-back {
   margin-top: 8px;
   min-width: 140px;
+}
+
+@media (max-width: 600px) {
+  .game-wrapper {
+    padding: 8px;
+  }
+
+  .menu-card,
+  .placeholder-card {
+    padding: 18px 20px;
+  }
+
+  .game-title {
+    font-size: 1.45rem;
+    margin-bottom: 16px;
+  }
+
+  .menu-buttons {
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
 }
