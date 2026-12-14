@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G1284 – Mycelium Commutator</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="game-wrapper">
+    <div class="game-stage">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Main Menu Screen -->
+      <section id="screen-menu" class="ui-screen active" aria-label="Main Menu">
+        <div class="menu-card">
+          <p class="game-code">G1284</p>
+          <h1 class="game-title">Mycelium Commutator</h1>
+          <nav class="menu-buttons" aria-label="Primary">
+            <button id="btn-play" class="btn btn-primary" type="button">PLAY</button>
+            <button id="btn-howtoplay" class="btn btn-secondary" type="button">HOW TO PLAY</button>
+            <button id="btn-settings" class="btn btn-secondary" type="button">SETTINGS</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- Play Placeholder Screen -->
+      <section id="screen-play" class="ui-screen" aria-label="Play Screen">
+        <div class="placeholder-card">
+          <h2>PLAY</h2>
+          <p>Gameplay will be added in future phases.</p>
+          <button class="btn btn-secondary btn-back" type="button">BACK</button>
+        </div>
+      </section>
+
+      <!-- How To Play Placeholder Screen -->
+      <section id="screen-howtoplay" class="ui-screen" aria-label="How To Play Screen">
+        <div class="placeholder-card">
+          <h2>HOW TO PLAY</h2>
+          <p>Guide the glowing energy ball through the mycelium network to the exit. Avoid blocked paths and spores.</p>
+          <p class="placeholder-note">Full interactive tutorial coming soon.</p>
+          <button class="btn btn-secondary btn-back" type="button">BACK</button>
+        </div>
+      </section>
+
+      <!-- Settings Placeholder Screen -->
+      <section id="screen-settings" class="ui-screen" aria-label="Settings Screen">
+        <div class="placeholder-card">
+          <h2>SETTINGS</h2>
+          <p>Audio and display options will be added in a future phase.</p>
+          <button class="btn btn-secondary btn-back" type="button">BACK</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
