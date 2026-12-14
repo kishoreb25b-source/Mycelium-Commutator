@@ -7,6 +7,7 @@
   const PARTICLE_COLORS = ["#2de2e6", "#14b8a6", "#a855f7", "#67e8f9"];
   const JUNCTION_HIT_RADIUS = 28;
   const SUPPLY_RATE = 25;
+  const LEVEL_1_TIME_LIMIT = 60;
 
   const GAME_STATES = Object.freeze({
     MENU: "menu",
@@ -25,12 +26,15 @@
     [GAME_STATES.MENU]: document.getElementById("screen-menu"),
     [GAME_STATES.GAME]: document.getElementById("screen-play"),
     [GAME_STATES.PAUSED]: document.getElementById("screen-paused"),
+    [GAME_STATES.WIN]: document.getElementById("screen-win"),
     [GAME_STATES.GAME_OVER]: document.getElementById("screen-gameover"),
     [GAME_STATES.HOW_TO_PLAY]: document.getElementById("screen-howtoplay"),
     [GAME_STATES.SETTINGS]: document.getElementById("screen-settings")
   };
 
   const timerEl = document.getElementById("hud-timer");
+  const tutorialEl = document.getElementById("hud-tutorial");
+  const gameOverReasonEl = document.getElementById("gameover-reason");
 
   const NODE_TYPES = Object.freeze({
     START: "start",
@@ -127,7 +131,7 @@
   const gameState = {
     currentState: GAME_STATES.MENU,
     time: 0,
-    elapsedTime: 0,
+    timeRemaining: LEVEL_1_TIME_LIMIT,
     particles: [],
     network: createHyphaeNetwork(),
     currentParticles: createCurrentParticles(10),
@@ -226,10 +230,13 @@
   }
 
   function resetGameplayPlaceholder() {
-    gameState.elapsedTime = 0;
+    gameState.timeRemaining = LEVEL_1_TIME_LIMIT;
     gameState.hoveredJunctionIndex = -1;
     gameState.hazardFlash = 0;
     gameState.triggeredSporeId = null;
+    if (gameOverReasonEl) {
+      gameOverReasonEl.textContent = "Current entered a dangerous spore dead end.";
+    }
     const junctions = getJunctionNodes(gameState.network);
     for (const junction of junctions) {
       junction.state = JUNCTION_STATES.NORMAL;
@@ -258,7 +265,10 @@
     }
     canvas.style.cursor = "default";
     if (timerEl) {
-      timerEl.textContent = "00:00";
+      timerEl.textContent = formatTime(LEVEL_1_TIME_LIMIT);
+    }
+    if (tutorialEl) {
+      tutorialEl.textContent = "Click a junction or press SPACE to flip — fill CHUTE A & CHUTE B to 100%";
     }
   }
 
@@ -364,6 +374,11 @@
       setState(GAME_STATES.GAME);
     });
     document.getElementById("btn-gameover-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
+    document.getElementById("btn-next-level").addEventListener("click", () => {
+      resetGameplayPlaceholder();
+      setState(GAME_STATES.GAME);
+    });
+    document.getElementById("btn-win-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
 
     document.querySelectorAll(".btn-back").forEach((btn) => {
       btn.addEventListener("click", () => setState(GAME_STATES.MENU));
@@ -374,6 +389,17 @@
     if (gameState.currentState !== GAME_STATES.GAME) return;
     gameState.triggeredSporeId = sporeId;
     gameState.hazardFlash = 1;
+    if (gameOverReasonEl) {
+      gameOverReasonEl.textContent = "Current entered a dangerous spore dead end.";
+    }
+    setState(GAME_STATES.GAME_OVER);
+  }
+
+  function triggerTimeExpiredFailure() {
+    if (gameState.currentState !== GAME_STATES.GAME) return;
+    if (gameOverReasonEl) {
+      gameOverReasonEl.textContent = "Time expired before both chutes were filled.";
+    }
     setState(GAME_STATES.GAME_OVER);
   }
 
@@ -411,9 +437,26 @@
   }
 
   function updateOutputSupply(network, dt) {
-    for (const node of network.nodes) {
-      if (node.type === NODE_TYPES.EXIT && node.energized && node.supply < node.targetSupply) {
+    const exits = network.nodes.filter((n) => n.type === NODE_TYPES.EXIT);
+    for (const node of exits) {
+      if (node.energized && node.supply < node.targetSupply) {
         node.supply = Math.min(node.targetSupply, node.supply + SUPPLY_RATE * dt);
+      }
+    }
+
+    if (exits.length > 0 && exits.every((n) => n.supply >= n.targetSupply)) {
+      setState(GAME_STATES.WIN);
+      return;
+    }
+
+    if (tutorialEl && exits.length >= 2) {
+      const [chuteA, chuteB] = exits;
+      if (chuteA.supply >= chuteA.targetSupply && chuteB.supply < chuteB.targetSupply) {
+        tutorialEl.textContent = "CHUTE A is full! Flip the central junction to route current to CHUTE B";
+      } else if (chuteB.supply >= chuteB.targetSupply && chuteA.supply < chuteA.targetSupply) {
+        tutorialEl.textContent = "CHUTE B is full! Flip the central junction to route current to CHUTE A";
+      } else {
+        tutorialEl.textContent = "Click a junction or press SPACE to flip — avoid purple spores";
       }
     }
   }
@@ -426,9 +469,13 @@
     }
 
     if (gameState.currentState === GAME_STATES.GAME) {
-      gameState.elapsedTime += dt;
+      gameState.timeRemaining = Math.max(0, gameState.timeRemaining - dt);
       if (timerEl) {
-        timerEl.textContent = formatTime(gameState.elapsedTime);
+        timerEl.textContent = formatTime(Math.ceil(gameState.timeRemaining));
+      }
+      if (gameState.timeRemaining <= 0) {
+        triggerTimeExpiredFailure();
+        return;
       }
 
       const brushFollow = Math.min(1, dt * 14);

@@ -127,3 +127,13 @@
 - Added `triggerSporeFailure(sporeId)` in `js/main.js` when a current particle reaches a `SPORE` node, transitioning to `GAME_STATES.GAME_OVER` and stopping all gameplay updates.
 - Added `hazardFlash` warning flash and `triggeredSporeId` highlight in `js/renderer.js`.
 - Updated `resetGameplayPlaceholder()` so **RESTART** resets all junctions, particles, supply, rotor, brush, and hazard effects.
+
+## Phase 14 – Level 1: Controlled Tutorial Room
+
+**Status:** Complete
+
+### Summary
+- Configured Level 1 (`SPORE CAVERN`) with a forgiving 60-second countdown timer (`LEVEL_1_TIME_LIMIT = 60`) in `js/main.js`.
+- Added progressive tutorial hints in `#hud-tutorial` guiding the player to flip junctions, fill `CHUTE A` and `CHUTE B` to 100%, and avoid purple spore branches.
+- Added `#screen-win` (`LEVEL COMPLETE`) overlay in `index.html` with **NEXT LEVEL** (placeholder) and **MAIN MENU** buttons, triggered when both chutes reach 100% supply.
+- Added timer-expiry handling via `triggerTimeExpiredFailure()` using the existing `GAME_OVER` screen.

@@ -29,13 +29,13 @@
         <header class="hud-top">
           <div class="hud-group">
             <span class="hud-pill hud-level">LEVEL 1 – SPORE CAVERN</span>
-            <span id="hud-timer" class="hud-pill hud-timer">00:00</span>
+            <span id="hud-timer" class="hud-pill hud-timer">01:00</span>
           </div>
-          <p class="hud-objective">Guide the energy ball to the exit</p>
+          <p class="hud-objective">Fill CHUTE A and CHUTE B to 100%</p>
           <button id="btn-pause" class="btn btn-secondary hud-btn" type="button">PAUSE</button>
         </header>
         <footer class="hud-bottom">
-          <span class="hud-instruction">Click a junction to switch paths</span>
+          <span id="hud-tutorial" class="hud-instruction">Click a junction or press SPACE to flip — avoid purple spores</span>
         </footer>
       </section>
 
@@ -55,10 +55,22 @@
       <section id="screen-gameover" class="ui-screen" aria-label="Game Over Screen">
         <div class="placeholder-card">
           <h2>GAME OVER</h2>
-          <p>Current entered a dangerous spore dead end.</p>
+          <p id="gameover-reason">Current entered a dangerous spore dead end.</p>
           <nav class="menu-buttons" aria-label="Game Over Menu">
             <button id="btn-gameover-restart" class="btn btn-primary" type="button">RESTART</button>
             <button id="btn-gameover-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay Screen -->
+      <section id="screen-win" class="ui-screen" aria-label="Level Complete Screen">
+        <div class="placeholder-card">
+          <h2>LEVEL COMPLETE</h2>
+          <p>Both output chutes are at 100% supply!</p>
+          <nav class="menu-buttons" aria-label="Level Complete Menu">
+            <button id="btn-next-level" class="btn btn-primary" type="button">NEXT LEVEL</button>
+            <button id="btn-win-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
           </nav>
         </div>
       </section>
