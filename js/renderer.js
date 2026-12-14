@@ -208,20 +208,50 @@ const Renderer = {
     ctx.save();
     ctx.lineCap = "round";
 
-    // Draw hyphae connections
+    // Draw hyphae connections (active paths glow brightly, inactive remain dim)
     for (const conn of network.connections) {
       const fromNode = nodeById.get(conn.from);
       const toNode = nodeById.get(conn.to);
       if (!fromNode || !toNode) continue;
 
-      ctx.strokeStyle = conn.color;
-      ctx.shadowColor = conn.glow;
-      ctx.shadowBlur = 10;
-      ctx.lineWidth = conn.width;
+      if (conn.active) {
+        ctx.strokeStyle = "rgba(45, 226, 230, 0.85)";
+        ctx.shadowColor = conn.glow;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = conn.width;
+      } else {
+        ctx.strokeStyle = "rgba(20, 184, 166, 0.2)";
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = Math.max(3, conn.width - 2);
+      }
+
       ctx.beginPath();
       ctx.moveTo(fromNode.x, fromNode.y);
       ctx.lineTo(toNode.x, toNode.y);
       ctx.stroke();
+    }
+
+    // Draw moving current particles along active connections
+    if (state.currentParticles) {
+      for (const p of state.currentParticles) {
+        const conn = network.connections[p.connIndex];
+        if (!conn || !conn.active) continue;
+        const fromNode = nodeById.get(conn.from);
+        const toNode = nodeById.get(conn.to);
+        if (!fromNode || !toNode) continue;
+
+        const px = fromNode.x + (toNode.x - fromNode.x) * p.t;
+        const py = fromNode.y + (toNode.y - fromNode.y) * p.t;
+
+        ctx.save();
+        ctx.fillStyle = "#e6fffb";
+        ctx.shadowColor = "#2de2e6";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     // Draw nodes by type

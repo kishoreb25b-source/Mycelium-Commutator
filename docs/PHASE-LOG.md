@@ -79,3 +79,12 @@
 - Added a smooth-moving brush (`gameState.brush`) with `moveBrushToJunction()` and `activateJunction()`.
 - Clicking a junction moves the brush and flips its state; pressing `Space` activates the currently selected junction; `P` toggles pause.
 - Updated `Renderer.drawPlaceholderNetwork()` in `js/renderer.js` to show distinct `NORMAL` (purple, horizontal bar) and `FLIPPED` (cyan, rotated bar) visuals, flip pulse rings, and the dashed cyan brush indicator.
+
+## Phase 9 – Electrical Current Flow Simulation
+
+**Status:** Complete
+
+### Summary
+- Added `updateCurrentRouting(network)` in `js/main.js` to compute active paths from `start` based on each junction's `NORMAL` or `FLIPPED` state.
+- Added a fixed pool of `currentParticles` updated in `update(dt)` (paused when `PAUSED`, reset on `PLAY` / `RESTART`).
+- Updated `Renderer.drawPlaceholderNetwork()` in `js/renderer.js` to render active paths brightly, inactive paths dimly, and moving cyan current particles along active connections.
