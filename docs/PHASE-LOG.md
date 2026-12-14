@@ -223,3 +223,12 @@
 - Added `touch-action: none` to `#game-canvas` and `@media (max-width: 768px)` responsive HUD wrapping/sizing rules in `css/styles.css`.
 - Added `touchstart` handling (`{ passive: false }`) in `js/main.js` with `event.preventDefault()` to prevent scrolling/zooming and duplicate synthetic clicks on touch devices.
 - Verified `getCanvasCoordinates()` maps scaled pointer/touch coordinates accurately to the 960 × 540 logical canvas.
+
+## Phase 24 – Gameplay Balancing and Bug Fixing
+
+**Status:** Complete
+
+### Summary
+- Audited Level 1 (`60s`) and Level 2 (`75s`) routing, `SUPPLY_RATE` (`25/sec`, 4s per chute), spore hazard collision, score deduplication (`awardedSupply`, `fullBonusAwarded`), and `localStorage` error handling.
+- Verified single `requestAnimationFrame` loop (`loopStarted` guard), one-time listener registration in `init()`, and clean state resets in `loadLevel()` / `resetGameplayPlaceholder()`.
+- No critical bugs or balance issues required code changes.
