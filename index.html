@@ -18,6 +18,7 @@
           <h1 class="game-title">Mycelium Commutator</h1>
           <nav class="menu-buttons" aria-label="Primary">
             <button id="btn-play" class="btn btn-primary" type="button">PLAY</button>
+            <button id="btn-level-select" class="btn btn-secondary" type="button">LEVEL SELECT</button>
             <button id="btn-howtoplay" class="btn btn-secondary" type="button">HOW TO PLAY</button>
             <button id="btn-settings" class="btn btn-secondary" type="button">SETTINGS</button>
           </nav>
@@ -70,8 +71,18 @@
           <p id="win-message">Both output chutes are at 100% supply!</p>
           <nav class="menu-buttons" aria-label="Level Complete Menu">
             <button id="btn-next-level" class="btn btn-primary" type="button">NEXT LEVEL</button>
+            <button id="btn-win-levels" class="btn btn-secondary" type="button">LEVEL SELECT</button>
             <button id="btn-win-menu" class="btn btn-secondary" type="button">MAIN MENU</button>
           </nav>
+        </div>
+      </section>
+
+      <!-- Level Select Screen -->
+      <section id="screen-level-select" class="ui-screen" aria-label="Level Select Screen">
+        <div class="placeholder-card level-select-card">
+          <h2>LEVEL SELECT</h2>
+          <div id="level-list" class="level-list"></div>
+          <button class="btn btn-secondary btn-back" type="button">BACK</button>
         </div>
       </section>
 

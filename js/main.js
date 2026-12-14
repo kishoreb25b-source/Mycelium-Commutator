@@ -8,12 +8,23 @@
   const JUNCTION_HIT_RADIUS = 28;
   const SUPPLY_RATE = 25;
   const LEVELS = [
-    { id: 1, title: "LEVEL 1 – SPORE CAVERN", timeLimit: 60 },
-    { id: 2, title: "LEVEL 2 – FUNGAL CROSSROADS", timeLimit: 75 }
+    {
+      id: 1,
+      title: "LEVEL 1 – SPORE CAVERN",
+      description: "Learn junction flipping and dual-chute routing.",
+      timeLimit: 60
+    },
+    {
+      id: 2,
+      title: "LEVEL 2 – FUNGAL CROSSROADS",
+      description: "Navigate 5 junctions and 3 spore dead ends.",
+      timeLimit: 75
+    }
   ];
 
   const GAME_STATES = Object.freeze({
     MENU: "menu",
+    LEVEL_SELECT: "levelselect",
     HOW_TO_PLAY: "howtoplay",
     SETTINGS: "settings",
     GAME: "game",
@@ -27,6 +38,7 @@
 
   const screens = {
     [GAME_STATES.MENU]: document.getElementById("screen-menu"),
+    [GAME_STATES.LEVEL_SELECT]: document.getElementById("screen-level-select"),
     [GAME_STATES.GAME]: document.getElementById("screen-play"),
     [GAME_STATES.PAUSED]: document.getElementById("screen-paused"),
     [GAME_STATES.WIN]: document.getElementById("screen-win"),
@@ -42,6 +54,7 @@
   const winTitleEl = document.getElementById("win-title");
   const winMessageEl = document.getElementById("win-message");
   const nextLevelBtn = document.getElementById("btn-next-level");
+  const levelListEl = document.getElementById("level-list");
 
   const NODE_TYPES = Object.freeze({
     START: "start",
@@ -212,9 +225,42 @@
     return list;
   }
 
+  function renderLevelSelect() {
+    if (!levelListEl) return;
+    levelListEl.innerHTML = "";
+
+    LEVELS.forEach((level, index) => {
+      const unlocked = index <= gameState.unlockedLevelIndex;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = unlocked ? "level-item" : "level-item locked";
+      btn.disabled = !unlocked;
+
+      btn.innerHTML = `
+        <span class="level-info">
+          <span class="level-name">${level.title}</span>
+          <span class="level-desc">${level.description}</span>
+        </span>
+        <span class="level-status">${unlocked ? "UNLOCKED" : "LOCKED"}</span>
+      `;
+
+      if (unlocked) {
+        btn.addEventListener("click", () => {
+          loadLevel(index);
+          setState(GAME_STATES.GAME);
+        });
+      }
+
+      levelListEl.appendChild(btn);
+    });
+  }
+
   function setState(nextState) {
     if (!Object.values(GAME_STATES).includes(nextState)) return;
     gameState.currentState = nextState;
+    if (nextState === GAME_STATES.LEVEL_SELECT) {
+      renderLevelSelect();
+    }
     showScreen(nextState);
   }
 
@@ -414,6 +460,7 @@
       loadLevel(0);
       setState(GAME_STATES.GAME);
     });
+    document.getElementById("btn-level-select").addEventListener("click", () => setState(GAME_STATES.LEVEL_SELECT));
     document.getElementById("btn-howtoplay").addEventListener("click", () => setState(GAME_STATES.HOW_TO_PLAY));
     document.getElementById("btn-settings").addEventListener("click", () => setState(GAME_STATES.SETTINGS));
 
@@ -435,6 +482,7 @@
         setState(GAME_STATES.GAME);
       }
     });
+    document.getElementById("btn-win-levels").addEventListener("click", () => setState(GAME_STATES.LEVEL_SELECT));
     document.getElementById("btn-win-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
 
     document.querySelectorAll(".btn-back").forEach((btn) => {
@@ -504,6 +552,7 @@
     if (exits.length > 0 && exits.every((n) => n.supply >= n.targetSupply)) {
       if (gameState.currentLevelIndex === 0) {
         gameState.unlockedLevelIndex = Math.max(gameState.unlockedLevelIndex, 1);
+        renderLevelSelect();
         if (winTitleEl) winTitleEl.textContent = "LEVEL COMPLETE";
         if (winMessageEl) winMessageEl.textContent = "Both output chutes are at 100% supply!";
         if (nextLevelBtn) nextLevelBtn.style.display = "inline-block";

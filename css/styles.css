@@ -254,6 +254,81 @@ body {
   color: var(--text-muted);
 }
 
+.level-select-card {
+  max-width: 500px;
+}
+
+.level-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.level-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(45, 226, 230, 0.45);
+  background: rgba(16, 46, 46, 0.85);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.level-item:hover:not(:disabled),
+.level-item:focus-visible:not(:disabled) {
+  transform: translateY(-2px);
+  outline: none;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 14px rgba(45, 226, 230, 0.4);
+}
+
+.level-item.locked {
+  opacity: 0.55;
+  border-color: rgba(168, 85, 247, 0.3);
+  background: rgba(12, 24, 24, 0.7);
+  cursor: not-allowed;
+}
+
+.level-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.level-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.level-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.level-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(45, 226, 230, 0.15);
+  color: var(--accent-cyan);
+  white-space: nowrap;
+}
+
+.level-item.locked .level-status {
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+}
+
 @media (max-width: 600px) {
   .game-wrapper {
     padding: 8px;

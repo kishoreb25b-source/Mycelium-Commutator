@@ -147,3 +147,13 @@
 - Built Level 2's 5-junction network (`j1`–`j5`) with 3 dormant spore dead-end hazards (`spore1`, `spore2`, `spore3`) and dual output chutes (`exitA`, `exitB`).
 - Added `loadLevel(levelIndex)` and `unlockedLevelIndex` gating so Level 2 is only accessible after completing Level 1 via **NEXT LEVEL**.
 - Updated `#screen-win` to display **LEVEL 2 COMPLETE** (with **NEXT LEVEL** hidden) upon completing Level 2.
+
+## Phase 16 – Level Progression and Unlocking
+
+**Status:** Complete
+
+### Summary
+- Added **LEVEL SELECT** button to the main menu and `#screen-level-select` overlay in `index.html`, plus **LEVEL SELECT** on `#screen-win`.
+- Styled `.level-list`, `.level-item`, `.level-item.locked`, and `.level-status` in `css/styles.css`.
+- Added `renderLevelSelect()` in `js/main.js` showing Level 1 (`UNLOCKED`) and Level 2 (`LOCKED` until Level 1 is completed), updating immediately upon level completion.
+- Kept **PLAY** starting Level 1 and `loadLevel(levelIndex)` resetting all level-specific state for clean replays.
