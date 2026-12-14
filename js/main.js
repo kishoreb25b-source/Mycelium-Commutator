@@ -6,18 +6,28 @@
   const PARTICLE_COUNT = 28;
   const PARTICLE_COLORS = ["#2de2e6", "#14b8a6", "#a855f7", "#67e8f9"];
 
+  const GAME_STATES = Object.freeze({
+    MENU: "menu",
+    HOW_TO_PLAY: "howtoplay",
+    SETTINGS: "settings",
+    GAME: "game",
+    PAUSED: "paused",
+    WIN: "win",
+    GAME_OVER: "gameover"
+  });
+
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas.getContext("2d");
 
   const screens = {
-    menu: document.getElementById("screen-menu"),
-    play: document.getElementById("screen-play"),
-    howtoplay: document.getElementById("screen-howtoplay"),
-    settings: document.getElementById("screen-settings")
+    [GAME_STATES.MENU]: document.getElementById("screen-menu"),
+    [GAME_STATES.GAME]: document.getElementById("screen-play"),
+    [GAME_STATES.HOW_TO_PLAY]: document.getElementById("screen-howtoplay"),
+    [GAME_STATES.SETTINGS]: document.getElementById("screen-settings")
   };
 
   const gameState = {
-    currentScreen: "menu",
+    currentState: GAME_STATES.MENU,
     time: 0,
     particles: []
   };
@@ -38,22 +48,27 @@
     return list;
   }
 
-  function showScreen(screenName) {
-    if (!screens[screenName]) return;
-    gameState.currentScreen = screenName;
+  function setState(nextState) {
+    if (!Object.values(GAME_STATES).includes(nextState)) return;
+    gameState.currentState = nextState;
+    showScreen(nextState);
+  }
 
+  function showScreen(state) {
     for (const [name, el] of Object.entries(screens)) {
-      el.classList.toggle("active", name === screenName);
+      if (el) {
+        el.classList.toggle("active", name === state);
+      }
     }
   }
 
   function setupNavigation() {
-    document.getElementById("btn-play").addEventListener("click", () => showScreen("play"));
-    document.getElementById("btn-howtoplay").addEventListener("click", () => showScreen("howtoplay"));
-    document.getElementById("btn-settings").addEventListener("click", () => showScreen("settings"));
+    document.getElementById("btn-play").addEventListener("click", () => setState(GAME_STATES.GAME));
+    document.getElementById("btn-howtoplay").addEventListener("click", () => setState(GAME_STATES.HOW_TO_PLAY));
+    document.getElementById("btn-settings").addEventListener("click", () => setState(GAME_STATES.SETTINGS));
 
     document.querySelectorAll(".btn-back").forEach((btn) => {
-      btn.addEventListener("click", () => showScreen("menu"));
+      btn.addEventListener("click", () => setState(GAME_STATES.MENU));
     });
   }
 
@@ -78,6 +93,8 @@
   }
 
   let lastTimestamp = 0;
+  let loopStarted = false;
+
   function gameLoop(timestamp) {
     if (!lastTimestamp) lastTimestamp = timestamp;
     const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
@@ -89,12 +106,18 @@
     requestAnimationFrame(gameLoop);
   }
 
+  function startLoop() {
+    if (loopStarted) return;
+    loopStarted = true;
+    requestAnimationFrame(gameLoop);
+  }
+
   function init() {
     AudioManager.init();
     gameState.particles = createParticles();
     setupNavigation();
-    showScreen("menu");
-    requestAnimationFrame(gameLoop);
+    setState(GAME_STATES.MENU);
+    startLoop();
   }
 
   init();

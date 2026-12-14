@@ -10,3 +10,13 @@
 - Built the glowing underground mushroom-world background with dark green, teal, cyan, and purple colors, animated glowing mushrooms, mycelium tendrils, and floating particles.
 - Implemented the main menu with **PLAY**, **HOW TO PLAY**, and **SETTINGS** buttons and working navigation to placeholder screens with **BACK** buttons.
 - Separated game state/update logic (`main.js`), canvas rendering (`renderer.js`), and the audio placeholder (`audio.js`).
+
+## Phase 2 – Game State and Rendering Foundation
+
+**Status:** Complete
+
+### Summary
+- Defined explicit `GAME_STATES` constants in `js/main.js` (`MENU`, `HOW_TO_PLAY`, `SETTINGS`, `GAME`, `PAUSED`, `WIN`, `GAME_OVER`).
+- Organized screen transitions via `setState(nextState)` and `showScreen(state)` without creating duplicate animation loops.
+- Verified that a single `requestAnimationFrame` loop runs with delta-time (`dt`) updates separated from `Renderer.render(...)`.
+- Confirmed `js/renderer.js` keeps all background, mushroom, tendril, and particle rendering inside the 960 × 540 canvas.
