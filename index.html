@@ -100,11 +100,18 @@
         </div>
       </section>
 
-      <!-- Settings Placeholder Screen -->
+      <!-- Settings Screen -->
       <section id="screen-settings" class="ui-screen" aria-label="Settings Screen">
         <div class="placeholder-card">
           <h2>SETTINGS</h2>
-          <p>Audio and display options will be added in a future phase.</p>
+          <div class="settings-list">
+            <button id="btn-toggle-sfx" class="btn btn-secondary" type="button">SOUND: ON</button>
+            <button id="btn-toggle-ambience" class="btn btn-secondary" type="button">AMBIENCE: ON</button>
+            <label class="volume-control" for="slider-volume">
+              <span>VOLUME: <strong id="volume-label">70%</strong></span>
+              <input id="slider-volume" type="range" min="0" max="100" value="70">
+            </label>
+          </div>
           <button class="btn btn-secondary btn-back" type="button">BACK</button>
         </div>
       </section>

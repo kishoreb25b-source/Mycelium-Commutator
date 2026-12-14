@@ -166,3 +166,13 @@
 - Added `#hud-score`, `#hud-chutes`, `#hud-bonus`, and `#win-stats` to `index.html` and styled them in `css/styles.css`.
 - Implemented score tracking in `js/main.js`: `10` pts per `1%` supply (`awardedSupply` prevents duplicate per-frame awards), `+250` per full chute, `+500` completion bonus, and `+15` pts per remaining second.
 - Added performance ratings (`EXCELLENT`, `GREAT`, `GOOD`) and final stats on `#screen-win`, with score updates blocked outside `GAME` state and reset on restart/replay.
+
+## Phase 18 – Sound Effects and Audio Settings
+
+**Status:** Complete
+
+### Summary
+- Implemented `AudioManager` in `js/audio.js` using the Web Audio API with synthesized sound effects (`click`, `select`, `flip`, `current`, `supply`, `chuteFull`, `spore`, `win`, `gameover`) and per-effect cooldowns.
+- Added subtle underground cave ambience (`startAmbience()` / `stopAmbience()`) active only during `GAME` state.
+- Built the **SETTINGS** screen in `index.html` and `css/styles.css` with Sound ON/OFF, Ambience ON/OFF, and Master Volume slider, persisted to `localStorage` (`g1284_audio_settings`).
+- Integrated audio unlock on user interaction and event triggers in `js/main.js`.

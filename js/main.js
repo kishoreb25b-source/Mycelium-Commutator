@@ -267,6 +267,11 @@
     if (nextState === GAME_STATES.LEVEL_SELECT) {
       renderLevelSelect();
     }
+    if (nextState === GAME_STATES.GAME) {
+      AudioManager.startAmbience();
+    } else {
+      AudioManager.stopAmbience();
+    }
     showScreen(nextState);
   }
 
@@ -288,6 +293,9 @@
   function moveBrushToJunction(index) {
     const junctions = getJunctionNodes(gameState.network);
     if (index < 0 || index >= junctions.length) return;
+    if (gameState.selectedJunctionIndex !== index) {
+      AudioManager.playEffect("select");
+    }
     gameState.selectedJunctionIndex = index;
     gameState.brush.targetX = junctions[index].x;
     gameState.brush.targetY = junctions[index].y;
@@ -310,6 +318,7 @@
         ? JUNCTION_STATES.FLIPPED
         : JUNCTION_STATES.NORMAL;
     junction.flipPulse = 1;
+    AudioManager.playEffect("flip");
     if (junction.id === "j1") {
       gameState.rotor.pulse = 1;
     }
@@ -475,7 +484,57 @@
     window.addEventListener("keydown", handleKeyDown);
   }
 
+  function setupAudioSettings() {
+    const sfxBtn = document.getElementById("btn-toggle-sfx");
+    const ambBtn = document.getElementById("btn-toggle-ambience");
+    const volSlider = document.getElementById("slider-volume");
+    const volLabel = document.getElementById("volume-label");
+
+    function syncUI() {
+      if (sfxBtn) sfxBtn.textContent = `SOUND: ${AudioManager.settings.sfxEnabled ? "ON" : "OFF"}`;
+      if (ambBtn) ambBtn.textContent = `AMBIENCE: ${AudioManager.settings.ambienceEnabled ? "ON" : "OFF"}`;
+      const pct = Math.round(AudioManager.settings.volume * 100);
+      if (volSlider) volSlider.value = String(pct);
+      if (volLabel) volLabel.textContent = `${pct}%`;
+    }
+
+    syncUI();
+
+    if (sfxBtn) {
+      sfxBtn.addEventListener("click", () => {
+        AudioManager.unlock();
+        AudioManager.setSfxEnabled(!AudioManager.settings.sfxEnabled);
+        syncUI();
+        AudioManager.playEffect("click");
+      });
+    }
+
+    if (ambBtn) {
+      ambBtn.addEventListener("click", () => {
+        AudioManager.unlock();
+        AudioManager.setAmbienceEnabled(!AudioManager.settings.ambienceEnabled);
+        syncUI();
+        AudioManager.playEffect("click");
+      });
+    }
+
+    if (volSlider) {
+      volSlider.addEventListener("input", () => {
+        AudioManager.unlock();
+        AudioManager.setVolume(Number(volSlider.value) / 100);
+        syncUI();
+      });
+    }
+  }
+
   function setupNavigation() {
+    document.querySelectorAll(".btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        AudioManager.unlock();
+        AudioManager.playEffect("click");
+      });
+    });
+
     document.getElementById("btn-play").addEventListener("click", () => {
       loadLevel(0);
       setState(GAME_STATES.GAME);
@@ -514,6 +573,8 @@
     if (gameState.currentState !== GAME_STATES.GAME) return;
     gameState.triggeredSporeId = sporeId;
     gameState.hazardFlash = 1;
+    AudioManager.playEffect("spore");
+    AudioManager.playEffect("gameover");
     if (gameOverReasonEl) {
       gameOverReasonEl.textContent = "Current entered a dangerous spore dead end.";
     }
@@ -522,6 +583,7 @@
 
   function triggerTimeExpiredFailure() {
     if (gameState.currentState !== GAME_STATES.GAME) return;
+    AudioManager.playEffect("gameover");
     if (gameOverReasonEl) {
       gameOverReasonEl.textContent = "Time expired before both chutes were filled.";
     }
@@ -588,12 +650,14 @@
       if (wholeSupply > prevAwarded) {
         gameState.score += (wholeSupply - prevAwarded) * 10;
         node.awardedSupply = wholeSupply;
+        AudioManager.playEffect("supply");
       }
 
       if (node.supply >= node.targetSupply && !node.fullBonusAwarded) {
         node.fullBonusAwarded = true;
         gameState.score += 250;
         showBonusNotification(`+250 ${node.label} FULL!`);
+        AudioManager.playEffect("chuteFull");
       }
     }
 
@@ -635,6 +699,7 @@
         if (winMessageEl) winMessageEl.textContent = "Fungal Crossroads mastered! Both chutes are at 100%.";
         if (nextLevelBtn) nextLevelBtn.style.display = "none";
       }
+      AudioManager.playEffect("win");
       setState(GAME_STATES.WIN);
       return;
     }
@@ -742,6 +807,7 @@
     gameState.rotor.angle = 0;
     gameState.rotor.orientationAngle = gameState.rotor.targetOrientationAngle;
     gameState.rotor.pulse = 0;
+    setupAudioSettings();
     setupNavigation();
     setupInput();
     setState(GAME_STATES.MENU);
