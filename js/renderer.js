@@ -17,10 +17,16 @@ const Renderer = {
     this.drawCavernHills(ctx, width, height);
     this.drawMyceliumTendrils(ctx, width, height, state.time);
     this.drawMushrooms(ctx, state.time);
-    if (state.currentState === "game" || state.currentState === "paused") {
+    if (state.currentState === "game" || state.currentState === "paused" || state.currentState === "gameover") {
       this.drawPlaceholderNetwork(ctx, state);
     }
     this.drawParticles(ctx, state.particles);
+    if (state.hazardFlash > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(217, 70, 239, ${state.hazardFlash * 0.28})`;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
   },
 
   drawBackground(ctx, width, height, time) {
@@ -373,7 +379,7 @@ const Renderer = {
         const statusText = isFull ? `${node.label} FULL` : `${node.label} ${Math.round(ratio * 100)}%`;
         ctx.fillText(statusText, barX, barY - 6);
       } else if (node.type === "spore") {
-        this.drawSporeNode(ctx, node, time);
+        this.drawSporeNode(ctx, node, time, node.id === state.triggeredSporeId);
       }
     }
 
@@ -399,16 +405,16 @@ const Renderer = {
     ctx.restore();
   },
 
-  drawSporeNode(ctx, node, time) {
+  drawSporeNode(ctx, node, time, isTriggered = false) {
     const floatY = Math.sin(time * 2.2 + (node.phase || 0)) * 3;
     const pulse = 0.85 + 0.15 * Math.sin(time * 3 + (node.phase || 0));
 
     ctx.save();
     ctx.translate(node.x, node.y + floatY);
 
-    ctx.fillStyle = node.energized ? "#d946ef" : "#7e22ce";
-    ctx.shadowColor = node.energized ? "#f0abfc" : "#a855f7";
-    ctx.shadowBlur = node.energized ? 18 * pulse : 8;
+    ctx.fillStyle = isTriggered ? "#f0abfc" : node.energized ? "#d946ef" : "#7e22ce";
+    ctx.shadowColor = isTriggered ? "#f0abfc" : node.energized ? "#f0abfc" : "#a855f7";
+    ctx.shadowBlur = isTriggered ? 24 : node.energized ? 18 * pulse : 8;
 
     const cluster = [
       { dx: 0, dy: 0, r: 9 },

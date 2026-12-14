@@ -117,3 +117,13 @@
 - Added `NODE_TYPES.SPORE` and two dormant spore dead-end nodes (`spore1`, `spore2`) connected to `j2` and `j3` via `c6` and `c7` in `js/main.js`.
 - Integrated spore dead ends with `updateCurrentRouting()` so current stops at `SPORE` nodes without reaching outputs.
 - Added `Renderer.drawSporeNode()` in `js/renderer.js` to render pulsing, floating purple fungal clusters with a subtle warning glow when energized.
+
+## Phase 13 – Collision and Failure Conditions
+
+**Status:** Complete
+
+### Summary
+- Added `#screen-gameover` overlay in `index.html` with **GAME OVER** title, explanation text, **RESTART**, and **MAIN MENU** buttons.
+- Added `triggerSporeFailure(sporeId)` in `js/main.js` when a current particle reaches a `SPORE` node, transitioning to `GAME_STATES.GAME_OVER` and stopping all gameplay updates.
+- Added `hazardFlash` warning flash and `triggeredSporeId` highlight in `js/renderer.js`.
+- Updated `resetGameplayPlaceholder()` so **RESTART** resets all junctions, particles, supply, rotor, brush, and hazard effects.

@@ -25,6 +25,7 @@
     [GAME_STATES.MENU]: document.getElementById("screen-menu"),
     [GAME_STATES.GAME]: document.getElementById("screen-play"),
     [GAME_STATES.PAUSED]: document.getElementById("screen-paused"),
+    [GAME_STATES.GAME_OVER]: document.getElementById("screen-gameover"),
     [GAME_STATES.HOW_TO_PLAY]: document.getElementById("screen-howtoplay"),
     [GAME_STATES.SETTINGS]: document.getElementById("screen-settings")
   };
@@ -132,6 +133,8 @@
     currentParticles: createCurrentParticles(10),
     hoveredJunctionIndex: -1,
     selectedJunctionIndex: 0,
+    hazardFlash: 0,
+    triggeredSporeId: null,
     brush: {
       x: 380,
       y: 270,
@@ -225,6 +228,8 @@
   function resetGameplayPlaceholder() {
     gameState.elapsedTime = 0;
     gameState.hoveredJunctionIndex = -1;
+    gameState.hazardFlash = 0;
+    gameState.triggeredSporeId = null;
     const junctions = getJunctionNodes(gameState.network);
     for (const junction of junctions) {
       junction.state = JUNCTION_STATES.NORMAL;
@@ -354,10 +359,22 @@
       setState(GAME_STATES.GAME);
     });
     document.getElementById("btn-pause-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
+    document.getElementById("btn-gameover-restart").addEventListener("click", () => {
+      resetGameplayPlaceholder();
+      setState(GAME_STATES.GAME);
+    });
+    document.getElementById("btn-gameover-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
 
     document.querySelectorAll(".btn-back").forEach((btn) => {
       btn.addEventListener("click", () => setState(GAME_STATES.MENU));
     });
+  }
+
+  function triggerSporeFailure(sporeId) {
+    if (gameState.currentState !== GAME_STATES.GAME) return;
+    gameState.triggeredSporeId = sporeId;
+    gameState.hazardFlash = 1;
+    setState(GAME_STATES.GAME_OVER);
   }
 
   function updateCurrentParticles(dt) {
@@ -377,6 +394,13 @@
 
       p.t += p.speed * dt;
       if (p.t >= 1) {
+        const targetNode = gameState.network.nodes.find((n) => n.id === currentConn.to);
+        if (targetNode && targetNode.type === NODE_TYPES.SPORE) {
+          p.t = 1;
+          triggerSporeFailure(targetNode.id);
+          return;
+        }
+
         p.t %= 1;
         const nextIndex = connections.findIndex(
           (c) => c.active && c.from === currentConn.to
@@ -396,6 +420,10 @@
 
   function update(dt) {
     gameState.time += dt;
+
+    if (gameState.hazardFlash > 0) {
+      gameState.hazardFlash = Math.max(0, gameState.hazardFlash - dt * 2.5);
+    }
 
     if (gameState.currentState === GAME_STATES.GAME) {
       gameState.elapsedTime += dt;
