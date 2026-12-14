@@ -204,3 +204,13 @@
 - Added glowing trails behind moving current particles and subtle animated pulses along active connections in `js/renderer.js`.
 - Enhanced output chute visuals with supply-scaled glow, a pulsing filling ring when energized, and a solid `#e6fffb` completion ring at 100%.
 - Preserved lightweight rendering with zero per-frame allocations and existing pause/win/loss freeze behavior.
+
+## Phase 22 – Level-Specific Visual Polish
+
+**Status:** Complete
+
+### Summary
+- Updated `Renderer.drawBackground()` and `Renderer.drawMyceliumTendrils()` in `js/renderer.js` to read `state.currentLevelIndex`.
+- **Level 1 (Spore Cavern):** Preserved the calm dark green/teal cavern palette with soft cyan lighting and gentle tendrils.
+- **Level 2 (Fungal Crossroads):** Added a deeper dark purple/indigo cavern palette, stronger purple/magenta ambient lighting, and denser fungal tendrils.
+- Preserved high contrast in the central network area and all Phase 21 electrical/chute/hazard effects.

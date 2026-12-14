@@ -12,10 +12,11 @@ const Renderer = {
   ],
 
   render(ctx, width, height, state) {
-    this.drawBackground(ctx, width, height, state.time);
+    const levelIndex = state.currentLevelIndex || 0;
+    this.drawBackground(ctx, width, height, state.time, levelIndex);
     this.drawCaveWalls(ctx, width, height, state.time);
     this.drawCavernHills(ctx, width, height);
-    this.drawMyceliumTendrils(ctx, width, height, state.time);
+    this.drawMyceliumTendrils(ctx, width, height, state.time, levelIndex);
     this.drawMushrooms(ctx, state.time);
     if (state.currentState === "game" || state.currentState === "paused" || state.currentState === "gameover") {
       this.drawPlaceholderNetwork(ctx, state);
@@ -29,24 +30,31 @@ const Renderer = {
     }
   },
 
-  drawBackground(ctx, width, height, time) {
+  drawBackground(ctx, width, height, time, levelIndex = 0) {
+    const isLevel2 = levelIndex === 1;
     const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, "#051110");
-    grad.addColorStop(0.5, "#071b1a");
-    grad.addColorStop(1, "#100e20");
+    if (isLevel2) {
+      grad.addColorStop(0, "#060912");
+      grad.addColorStop(0.5, "#0e0c1f");
+      grad.addColorStop(1, "#170a24");
+    } else {
+      grad.addColorStop(0, "#051110");
+      grad.addColorStop(0.5, "#071b1a");
+      grad.addColorStop(1, "#100e20");
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle animated green & purple ambient lighting near edges
+    // Subtle animated ambient lighting near edges
     const shift = Math.sin(time * 0.6) * 18;
     const leftGlow = ctx.createRadialGradient(140 + shift, height * 0.35, 20, 140 + shift, height * 0.35, 280);
-    leftGlow.addColorStop(0, "rgba(20, 184, 166, 0.14)");
+    leftGlow.addColorStop(0, isLevel2 ? "rgba(168, 85, 247, 0.2)" : "rgba(20, 184, 166, 0.14)");
     leftGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = leftGlow;
     ctx.fillRect(0, 0, width, height);
 
     const rightGlow = ctx.createRadialGradient(width - 140 - shift, height * 0.6, 20, width - 140 - shift, height * 0.6, 280);
-    rightGlow.addColorStop(0, "rgba(168, 85, 247, 0.13)");
+    rightGlow.addColorStop(0, isLevel2 ? "rgba(217, 70, 239, 0.16)" : "rgba(168, 85, 247, 0.13)");
     rightGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = rightGlow;
     ctx.fillRect(0, 0, width, height);
@@ -112,15 +120,19 @@ const Renderer = {
     ctx.fill();
   },
 
-  drawMyceliumTendrils(ctx, width, height, time) {
+  drawMyceliumTendrils(ctx, width, height, time, levelIndex = 0) {
+    const isLevel2 = levelIndex === 1;
     const rootPulse = 0.16 + 0.08 * Math.sin(time * 1.8);
     ctx.save();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = `rgba(45, 226, 230, ${rootPulse})`;
+    ctx.strokeStyle = isLevel2
+      ? `rgba(168, 85, 247, ${rootPulse + 0.06})`
+      : `rgba(45, 226, 230, ${rootPulse})`;
 
-    // Ground roots
-    for (let i = 0; i < 4; i++) {
-      const yBase = 485 + i * 12;
+    // Ground roots (denser in Level 2)
+    const groundCount = isLevel2 ? 6 : 4;
+    for (let i = 0; i < groundCount; i++) {
+      const yBase = 478 + i * 10;
       ctx.beginPath();
       ctx.moveTo(0, yBase);
       for (let x = 0; x <= width; x += 60) {
@@ -130,8 +142,10 @@ const Renderer = {
       ctx.stroke();
     }
 
-    // Subtle cyan/teal roots along cave walls
-    ctx.strokeStyle = `rgba(20, 184, 166, ${rootPulse + 0.04})`;
+    // Subtle roots along cave walls
+    ctx.strokeStyle = isLevel2
+      ? `rgba(217, 70, 239, ${rootPulse + 0.05})`
+      : `rgba(20, 184, 166, ${rootPulse + 0.04})`;
     for (const xBase of [26, width - 26]) {
       ctx.beginPath();
       ctx.moveTo(xBase, 70);
