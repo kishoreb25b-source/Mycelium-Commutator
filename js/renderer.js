@@ -326,12 +326,52 @@ const Renderer = {
         ctx.arc(node.x, node.y, 8 * pulse, 0, Math.PI * 2);
         ctx.fill();
       } else if (node.type === "exit") {
-        ctx.fillStyle = "#a855f7";
-        ctx.shadowColor = "#a855f7";
-        ctx.shadowBlur = 18 * pulse;
+        const chuteColor = node.color || "#a855f7";
+        const ratio = node.targetSupply ? Math.min(1, node.supply / node.targetSupply) : 0;
+        const isFull = ratio >= 1;
+
+        ctx.fillStyle = chuteColor;
+        ctx.shadowColor = chuteColor;
+        ctx.shadowBlur = node.energized ? 22 * pulse : 10;
         ctx.beginPath();
         ctx.arc(node.x, node.y, 18, 0, Math.PI * 2);
         ctx.fill();
+
+        if (node.energized) {
+          ctx.strokeStyle = "#e6fffb";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 22, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Supply indicator bar and label to the right of the chute
+        const barX = node.x + 30;
+        const barY = node.y - 6;
+        const barW = 84;
+        const barH = 12;
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#041110";
+        ctx.strokeStyle = chuteColor;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        if (ratio > 0) {
+          ctx.fillStyle = chuteColor;
+          ctx.beginPath();
+          ctx.roundRect(barX + 2, barY + 2, (barW - 4) * ratio, barH - 4, 4);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = isFull ? "#e6fffb" : "#9ad8d4";
+        ctx.font = "bold 11px Segoe UI, sans-serif";
+        ctx.textAlign = "left";
+        const statusText = isFull ? `${node.label} FULL` : `${node.label} ${Math.round(ratio * 100)}%`;
+        ctx.fillText(statusText, barX, barY - 6);
       }
     }
 

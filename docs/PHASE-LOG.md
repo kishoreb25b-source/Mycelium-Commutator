@@ -99,3 +99,12 @@
 - Implemented delta-time continuous rotation (`rotor.angle`) and smooth orientation interpolation (`rotor.orientationAngle`) that pause when `PAUSED` and reset on `PLAY` / `RESTART`.
 - Connected `syncRotorToJunction()` to `j1` so flipping `j1` updates the rotor's routing pointer and triggers a brief `rotor.pulse`.
 - Added `Renderer.drawRotor()` in `js/renderer.js` with a glowing cyan/teal/purple mechanical ring, spokes, and directional pointer.
+
+## Phase 11 – Two Output Chutes and Supply Balancing
+
+**Status:** Complete
+
+### Summary
+- Replaced the single `exit` node in `js/main.js` with two output chutes: `exitA` (`CHUTE A`, cyan `#2de2e6` at `(780, 195)`) and `exitB` (`CHUTE B`, purple `#a855f7` at `(780, 345)`).
+- Added `updateOutputSupply(network, dt)` to track electrical supply (`0`–`100`) on whichever chute is currently energized.
+- Updated `Renderer.drawPlaceholderNetwork()` in `js/renderer.js` to highlight the energized chute and draw a supply progress bar and `FULL` / percentage label for each chute.

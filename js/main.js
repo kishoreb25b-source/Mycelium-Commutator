@@ -6,6 +6,7 @@
   const PARTICLE_COUNT = 28;
   const PARTICLE_COLORS = ["#2de2e6", "#14b8a6", "#a855f7", "#67e8f9"];
   const JUNCTION_HIT_RADIUS = 28;
+  const SUPPLY_RATE = 25;
 
   const GAME_STATES = Object.freeze({
     MENU: "menu",
@@ -48,14 +49,15 @@
         { id: "j1", x: 380, y: 270, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
         { id: "j2", x: 580, y: 195, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
         { id: "j3", x: 580, y: 345, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
-        { id: "exit", x: 780, y: 270, type: NODE_TYPES.EXIT, energized: false }
+        { id: "exitA", x: 780, y: 195, type: NODE_TYPES.EXIT, label: "CHUTE A", color: "#2de2e6", energized: false, supply: 0, targetSupply: 100 },
+        { id: "exitB", x: 780, y: 345, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 }
       ],
       connections: [
         { id: "c1", from: "start", to: "j1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
         { id: "c2", from: "j1", to: "j2", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
         { id: "c3", from: "j1", to: "j3", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
-        { id: "c4", from: "j2", to: "exit", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false },
-        { id: "c5", from: "j3", to: "exit", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false }
+        { id: "c4", from: "j2", to: "exitA", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false },
+        { id: "c5", from: "j3", to: "exitB", color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false }
       ]
     };
   }
@@ -223,6 +225,11 @@
       junction.state = JUNCTION_STATES.NORMAL;
       junction.flipPulse = 0;
     }
+    for (const node of gameState.network.nodes) {
+      if (node.type === NODE_TYPES.EXIT) {
+        node.supply = 0;
+      }
+    }
     updateCurrentRouting(gameState.network);
     syncRotorToJunction(gameState.network);
     gameState.rotor.angle = 0;
@@ -374,6 +381,14 @@
     }
   }
 
+  function updateOutputSupply(network, dt) {
+    for (const node of network.nodes) {
+      if (node.type === NODE_TYPES.EXIT && node.energized && node.supply < node.targetSupply) {
+        node.supply = Math.min(node.targetSupply, node.supply + SUPPLY_RATE * dt);
+      }
+    }
+  }
+
   function update(dt) {
     gameState.time += dt;
 
@@ -394,6 +409,7 @@
       }
 
       updateCurrentParticles(dt);
+      updateOutputSupply(gameState.network, dt);
 
       const rotor = gameState.rotor;
       rotor.angle = (rotor.angle + rotor.speed * dt) % (Math.PI * 2);
