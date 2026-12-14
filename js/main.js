@@ -7,6 +7,7 @@
   const PARTICLE_COLORS = ["#2de2e6", "#14b8a6", "#a855f7", "#67e8f9"];
   const JUNCTION_HIT_RADIUS = 28;
   const SUPPLY_RATE = 25;
+  const PROGRESS_STORAGE_KEY = "g1284_player_progress";
   const LEVELS = [
     {
       id: 1,
@@ -184,10 +185,61 @@
     return network.nodes.filter((node) => node.type === NODE_TYPES.JUNCTION);
   }
 
+  function createDefaultProgress() {
+    return {
+      unlockedLevelIndex: 0,
+      levels: LEVELS.map(() => ({ bestScore: 0, completed: false }))
+    };
+  }
+
+  function loadProgress() {
+    const fallback = createDefaultProgress();
+    try {
+      const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return fallback;
+
+      const unlocked = Number.isInteger(parsed.unlockedLevelIndex)
+        ? Math.max(0, Math.min(LEVELS.length - 1, parsed.unlockedLevelIndex))
+        : 0;
+
+      const levels = LEVELS.map((_, idx) => {
+        const saved = Array.isArray(parsed.levels) ? parsed.levels[idx] : null;
+        return {
+          bestScore: saved && typeof saved.bestScore === "number" && saved.bestScore >= 0 ? Math.floor(saved.bestScore) : 0,
+          completed: Boolean(saved && saved.completed)
+        };
+      });
+
+      return { unlockedLevelIndex: unlocked, levels };
+    } catch (_err) {
+      return fallback;
+    }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(gameState.progress));
+    } catch (_err) {
+      // Ignore storage errors.
+    }
+  }
+
+  function resetProgress() {
+    gameState.progress = createDefaultProgress();
+    gameState.unlockedLevelIndex = 0;
+    saveProgress();
+    renderLevelSelect();
+  }
+
+  const initialProgress = loadProgress();
+
   const gameState = {
     currentState: GAME_STATES.MENU,
     currentLevelIndex: 0,
-    unlockedLevelIndex: 0,
+    unlockedLevelIndex: initialProgress.unlockedLevelIndex,
+    progress: initialProgress,
     time: 0,
     timeRemaining: LEVELS[0].timeLimit,
     score: 0,
@@ -238,6 +290,7 @@
 
     LEVELS.forEach((level, index) => {
       const unlocked = index <= gameState.unlockedLevelIndex;
+      const levelProgress = gameState.progress.levels[index] || { bestScore: 0, completed: false };
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = unlocked ? "level-item" : "level-item locked";
@@ -247,6 +300,7 @@
         <span class="level-info">
           <span class="level-name">${level.title}</span>
           <span class="level-desc">${level.description}</span>
+          <span class="level-desc">Best: ${levelProgress.bestScore} | ${levelProgress.completed ? "COMPLETED" : "NOT COMPLETED"}</span>
         </span>
         <span class="level-status">${unlocked ? "UNLOCKED" : "LOCKED"}</span>
       `;
@@ -526,6 +580,16 @@
         syncUI();
       });
     }
+
+    const resetProgressBtn = document.getElementById("btn-reset-progress");
+    if (resetProgressBtn) {
+      resetProgressBtn.addEventListener("click", () => {
+        if (window.confirm("Reset all best scores and level progress? Audio settings will be kept.")) {
+          resetProgress();
+          AudioManager.playEffect("click");
+        }
+      });
+    }
   }
 
   function setupNavigation() {
@@ -685,18 +749,20 @@
         scoreEl.textContent = `SCORE: ${gameState.score}`;
       }
 
-      const rating = getPerformanceRating(gameState.timeRemaining);
-      if (winStatsEl) {
-        winStatsEl.innerHTML = `
-          <div>Final Score: <strong>${gameState.score}</strong></div>
-          <div>Time Remaining: <strong>${formatTime(Math.ceil(gameState.timeRemaining))}</strong> (+${timeBonus} bonus)</div>
-          <div>Chute A: <strong>100%</strong> | Chute B: <strong>100%</strong></div>
-          <div>Rating: <strong>${rating}</strong></div>
-        `;
+      const idx = gameState.currentLevelIndex;
+      const levelProg = gameState.progress.levels[idx];
+      let isNewBest = false;
+      if (levelProg) {
+        levelProg.completed = true;
+        if (gameState.score > levelProg.bestScore) {
+          levelProg.bestScore = gameState.score;
+          isNewBest = true;
+        }
       }
 
-      if (gameState.currentLevelIndex === 0) {
+      if (idx === 0) {
         gameState.unlockedLevelIndex = Math.max(gameState.unlockedLevelIndex, 1);
+        gameState.progress.unlockedLevelIndex = gameState.unlockedLevelIndex;
         renderLevelSelect();
         if (winTitleEl) winTitleEl.textContent = "LEVEL 1 COMPLETE";
         if (winMessageEl) winMessageEl.textContent = `${LEVELS[0].title} — Both output chutes are at 100%!`;
@@ -705,6 +771,20 @@
         if (winTitleEl) winTitleEl.textContent = "LEVEL 2 COMPLETE";
         if (winMessageEl) winMessageEl.textContent = `${LEVELS[1].title} — Both output chutes are at 100%!`;
         if (nextLevelBtn) nextLevelBtn.style.display = "none";
+      }
+
+      saveProgress();
+
+      const rating = getPerformanceRating(gameState.timeRemaining);
+      if (winStatsEl) {
+        const bestScoreVal = levelProg ? levelProg.bestScore : gameState.score;
+        winStatsEl.innerHTML = `
+          <div>Final Score: <strong>${gameState.score}</strong>${isNewBest ? ' <span class="hud-pill">NEW BEST!</span>' : ""}</div>
+          <div>Best Score: <strong>${bestScoreVal}</strong></div>
+          <div>Time Remaining: <strong>${formatTime(Math.ceil(gameState.timeRemaining))}</strong> (+${timeBonus} bonus)</div>
+          <div>Chute A: <strong>100%</strong> | Chute B: <strong>100%</strong></div>
+          <div>Rating: <strong>${rating}</strong></div>
+        `;
       }
       AudioManager.playEffect("win");
       setState(GAME_STATES.WIN);

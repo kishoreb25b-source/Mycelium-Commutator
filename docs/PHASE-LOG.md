@@ -185,3 +185,13 @@
 - Updated `#screen-paused` (**RESTART LEVEL**) and `#screen-gameover` (**RETRY** and `#gameover-score`) in `index.html`.
 - Updated `btn-restart` and `btn-gameover-restart` in `js/main.js` to call `loadLevel(gameState.currentLevelIndex)` so restarting/retrying always reloads the active level while preserving unlocked progress and audio settings.
 - Updated `#screen-win` to display the completed level name (`LEVEL 1 COMPLETE` / `LEVEL 2 COMPLETE`) and `#screen-gameover` to display the failure reason and final score.
+
+## Phase 20 – Best Score and Progress Persistence
+
+**Status:** Complete
+
+### Summary
+- Added `PROGRESS_STORAGE_KEY` (`g1284_player_progress`), `loadProgress()`, `saveProgress()`, and `resetProgress()` in `js/main.js`, keeping audio settings (`g1284_audio_settings`) separate.
+- Persisted `unlockedLevelIndex` and per-level `{ bestScore, completed }` with validation and safe defaults.
+- Updated `#screen-win` to display `NEW BEST!` when beating a previous record, and updated `renderLevelSelect()` to show each level's best score and completion status.
+- Added **RESET PROGRESS** (`#btn-reset-progress`) in `#screen-settings` with confirmation.
