@@ -5,6 +5,7 @@
   const CANVAS_HEIGHT = 540;
   const PARTICLE_COUNT = 28;
   const PARTICLE_COLORS = ["#2de2e6", "#14b8a6", "#a855f7", "#67e8f9"];
+  const JUNCTION_HIT_RADIUS = 28;
 
   const GAME_STATES = Object.freeze({
     MENU: "menu",
@@ -33,7 +34,14 @@
     currentState: GAME_STATES.MENU,
     time: 0,
     elapsedTime: 0,
-    particles: []
+    particles: [],
+    junctions: [
+      { id: 0, x: 380, y: 270 },
+      { id: 1, x: 580, y: 200 },
+      { id: 2, x: 580, y: 340 }
+    ],
+    hoveredJunctionIndex: -1,
+    selectedJunctionIndex: -1
   };
 
   function createParticles() {
@@ -75,9 +83,95 @@
 
   function resetGameplayPlaceholder() {
     gameState.elapsedTime = 0;
+    gameState.hoveredJunctionIndex = -1;
+    gameState.selectedJunctionIndex = -1;
+    canvas.style.cursor = "default";
     if (timerEl) {
       timerEl.textContent = "00:00";
     }
+  }
+
+  function getCanvasCoordinates(event) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = CANVAS_WIDTH / rect.width;
+    const scaleY = CANVAS_HEIGHT / rect.height;
+    return {
+      x: (event.clientX - rect.left) * scaleX,
+      y: (event.clientY - rect.top) * scaleY
+    };
+  }
+
+  function findNearestJunction(x, y) {
+    let nearestIndex = -1;
+    let nearestDistSq = JUNCTION_HIT_RADIUS * JUNCTION_HIT_RADIUS;
+
+    gameState.junctions.forEach((node, index) => {
+      const dx = x - node.x;
+      const dy = y - node.y;
+      const distSq = dx * dx + dy * dy;
+      if (distSq <= nearestDistSq) {
+        nearestDistSq = distSq;
+        nearestIndex = index;
+      }
+    });
+
+    return nearestIndex;
+  }
+
+  function handleCanvasMouseMove(event) {
+    if (gameState.currentState !== GAME_STATES.GAME) {
+      gameState.hoveredJunctionIndex = -1;
+      canvas.style.cursor = "default";
+      return;
+    }
+
+    const pos = getCanvasCoordinates(event);
+    const index = findNearestJunction(pos.x, pos.y);
+    gameState.hoveredJunctionIndex = index;
+    canvas.style.cursor = index >= 0 ? "pointer" : "default";
+  }
+
+  function handleCanvasClick(event) {
+    if (gameState.currentState !== GAME_STATES.GAME) return;
+
+    const pos = getCanvasCoordinates(event);
+    const index = findNearestJunction(pos.x, pos.y);
+    if (index >= 0) {
+      gameState.selectedJunctionIndex = index;
+    }
+  }
+
+  function cycleJunctionSelection() {
+    if (gameState.junctions.length === 0) return;
+    gameState.selectedJunctionIndex =
+      (gameState.selectedJunctionIndex + 1) % gameState.junctions.length;
+  }
+
+  function handleKeyDown(event) {
+    if (event.repeat) return;
+
+    const state = gameState.currentState;
+    if (state !== GAME_STATES.GAME && state !== GAME_STATES.PAUSED) return;
+
+    if (event.key === "p" || event.key === "P") {
+      setState(state === GAME_STATES.GAME ? GAME_STATES.PAUSED : GAME_STATES.GAME);
+      return;
+    }
+
+    if (state === GAME_STATES.GAME && event.code === "Space") {
+      event.preventDefault();
+      cycleJunctionSelection();
+    }
+  }
+
+  function setupInput() {
+    canvas.addEventListener("mousemove", handleCanvasMouseMove);
+    canvas.addEventListener("mouseleave", () => {
+      gameState.hoveredJunctionIndex = -1;
+      canvas.style.cursor = "default";
+    });
+    canvas.addEventListener("click", handleCanvasClick);
+    window.addEventListener("keydown", handleKeyDown);
   }
 
   function setupNavigation() {
@@ -152,6 +246,7 @@
     AudioManager.init();
     gameState.particles = createParticles();
     setupNavigation();
+    setupInput();
     setState(GAME_STATES.MENU);
     startLoop();
   }

@@ -18,7 +18,7 @@ const Renderer = {
     this.drawMyceliumTendrils(ctx, width, height, state.time);
     this.drawMushrooms(ctx, state.time);
     if (state.currentState === "game" || state.currentState === "paused") {
-      this.drawPlaceholderNetwork(ctx, state.time);
+      this.drawPlaceholderNetwork(ctx, state);
     }
     this.drawParticles(ctx, state.particles);
   },
@@ -183,11 +183,15 @@ const Renderer = {
     }
   },
 
-  drawPlaceholderNetwork(ctx, time) {
+  drawPlaceholderNetwork(ctx, state) {
+    const time = state.time;
     const start = { x: 180, y: 270 };
-    const j1 = { x: 380, y: 270 };
-    const j2 = { x: 580, y: 200 };
-    const j3 = { x: 580, y: 340 };
+    const junctions = state.junctions || [
+      { x: 380, y: 270 },
+      { x: 580, y: 200 },
+      { x: 580, y: 340 }
+    ];
+    const [j1, j2, j3] = junctions;
     const exit = { x: 780, y: 270 };
     const pulse = 0.85 + 0.15 * Math.sin(time * 3);
 
@@ -214,16 +218,31 @@ const Renderer = {
       ctx.stroke();
     }
 
-    // Junction nodes
-    for (const node of [j1, j2, j3]) {
-      ctx.fillStyle = "#0a2422";
-      ctx.strokeStyle = "#a855f7";
+    // Junction nodes with hover and selection feedback
+    junctions.forEach((node, index) => {
+      const isHovered = index === state.hoveredJunctionIndex;
+      const isSelected = index === state.selectedJunctionIndex;
+
+      if (isHovered || isSelected) {
+        ctx.save();
+        ctx.strokeStyle = isSelected ? "#2de2e6" : "rgba(45, 226, 230, 0.7)";
+        ctx.shadowColor = "#2de2e6";
+        ctx.shadowBlur = isSelected ? 18 * pulse : 12;
+        ctx.lineWidth = isSelected ? 3 : 2;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, isSelected ? 18 + 2 * pulse : 17, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = isSelected ? "#113835" : "#0a2422";
+      ctx.strokeStyle = isSelected ? "#2de2e6" : "#a855f7";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(node.x, node.y, 12, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-    }
+    });
 
     // Glowing starting point
     ctx.fillStyle = "#14b8a6";

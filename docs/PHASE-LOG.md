@@ -49,3 +49,13 @@
 - Updated `drawBackground()` with darker central contrast and subtle animated teal/purple ambient lighting near the edges.
 - Extended `drawMyceliumTendrils()` with pulsing teal/cyan roots along both the ground and cave walls.
 - Kept all mushrooms, rock silhouettes, and roots outside the central network area so gameplay paths, junctions, start, destination, and energy ball remain clearly visible.
+
+## Phase 6 – Player Input Controller
+
+**Status:** Complete
+
+### Summary
+- Added mouse coordinate conversion (`getCanvasCoordinates`) and hit-testing (`findNearestJunction`) in `js/main.js` for the 960 × 540 canvas.
+- Added `mousemove`, `mouseleave`, and `click` handlers on the canvas to highlight hovered junctions and select clicked junctions during `GAME` state.
+- Added keyboard controls (`Space` to cycle selected junctions, `P` to toggle pause) with `event.repeat` ignored and menu/settings screens excluded.
+- Updated `Renderer.drawPlaceholderNetwork()` in `js/renderer.js` to draw cyan hover and pulsing selection rings around active junctions.
