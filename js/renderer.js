@@ -184,89 +184,83 @@ const Renderer = {
   },
 
   drawPlaceholderNetwork(ctx, state) {
+    const network = state.network;
+    if (!network) return;
+
     const time = state.time;
-    const start = { x: 180, y: 270 };
-    const junctions = state.junctions || [
-      { x: 380, y: 270 },
-      { x: 580, y: 200 },
-      { x: 580, y: 340 }
-    ];
-    const [j1, j2, j3] = junctions;
-    const exit = { x: 780, y: 270 };
     const pulse = 0.85 + 0.15 * Math.sin(time * 3);
+    const nodeById = new Map(network.nodes.map((node) => [node.id, node]));
 
     ctx.save();
     ctx.lineCap = "round";
 
-    // Connected glowing paths
-    const segments = [
-      [start, j1],
-      [j1, j2],
-      [j1, j3],
-      [j2, exit],
-      [j3, exit]
-    ];
+    // Draw hyphae connections
+    for (const conn of network.connections) {
+      const fromNode = nodeById.get(conn.from);
+      const toNode = nodeById.get(conn.to);
+      if (!fromNode || !toNode) continue;
 
-    ctx.strokeStyle = "rgba(20, 184, 166, 0.55)";
-    ctx.shadowColor = "#2de2e6";
-    ctx.shadowBlur = 10;
-    ctx.lineWidth = 6;
-    for (const [a, b] of segments) {
+      ctx.strokeStyle = conn.color;
+      ctx.shadowColor = conn.glow;
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = conn.width;
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      ctx.moveTo(fromNode.x, fromNode.y);
+      ctx.lineTo(toNode.x, toNode.y);
       ctx.stroke();
     }
 
-    // Junction nodes with hover and selection feedback
-    junctions.forEach((node, index) => {
-      const isHovered = index === state.hoveredJunctionIndex;
-      const isSelected = index === state.selectedJunctionIndex;
+    // Draw nodes by type
+    let junctionIndex = 0;
+    for (const node of network.nodes) {
+      if (node.type === "junction") {
+        const isHovered = junctionIndex === state.hoveredJunctionIndex;
+        const isSelected = junctionIndex === state.selectedJunctionIndex;
 
-      if (isHovered || isSelected) {
-        ctx.save();
-        ctx.strokeStyle = isSelected ? "#2de2e6" : "rgba(45, 226, 230, 0.7)";
-        ctx.shadowColor = "#2de2e6";
-        ctx.shadowBlur = isSelected ? 18 * pulse : 12;
-        ctx.lineWidth = isSelected ? 3 : 2;
+        if (isHovered || isSelected) {
+          ctx.save();
+          ctx.strokeStyle = isSelected ? "#2de2e6" : "rgba(45, 226, 230, 0.7)";
+          ctx.shadowColor = "#2de2e6";
+          ctx.shadowBlur = isSelected ? 18 * pulse : 12;
+          ctx.lineWidth = isSelected ? 3 : 2;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, isSelected ? 18 + 2 * pulse : 17, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = isSelected ? "#113835" : "#0a2422";
+        ctx.strokeStyle = isSelected ? "#2de2e6" : "#a855f7";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(node.x, node.y, isSelected ? 18 + 2 * pulse : 17, 0, Math.PI * 2);
+        ctx.arc(node.x, node.y, 12, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
-        ctx.restore();
+        junctionIndex++;
+      } else if (node.type === "start") {
+        ctx.fillStyle = "#14b8a6";
+        ctx.shadowColor = "#14b8a6";
+        ctx.shadowBlur = 14 * pulse;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Small energy-ball placeholder at start
+        ctx.fillStyle = "#e6fffb";
+        ctx.shadowColor = "#2de2e6";
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 8 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (node.type === "exit") {
+        ctx.fillStyle = "#a855f7";
+        ctx.shadowColor = "#a855f7";
+        ctx.shadowBlur = 18 * pulse;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 18, 0, Math.PI * 2);
+        ctx.fill();
       }
-
-      ctx.fillStyle = isSelected ? "#113835" : "#0a2422";
-      ctx.strokeStyle = isSelected ? "#2de2e6" : "#a855f7";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    });
-
-    // Glowing starting point
-    ctx.fillStyle = "#14b8a6";
-    ctx.shadowColor = "#14b8a6";
-    ctx.shadowBlur = 14 * pulse;
-    ctx.beginPath();
-    ctx.arc(start.x, start.y, 16, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Glowing destination
-    ctx.fillStyle = "#a855f7";
-    ctx.shadowColor = "#a855f7";
-    ctx.shadowBlur = 18 * pulse;
-    ctx.beginPath();
-    ctx.arc(exit.x, exit.y, 18, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Small energy-ball placeholder at start
-    ctx.fillStyle = "#e6fffb";
-    ctx.shadowColor = "#2de2e6";
-    ctx.shadowBlur = 16;
-    ctx.beginPath();
-    ctx.arc(start.x, start.y, 8 * pulse, 0, Math.PI * 2);
-    ctx.fill();
+    }
 
     ctx.restore();
   },

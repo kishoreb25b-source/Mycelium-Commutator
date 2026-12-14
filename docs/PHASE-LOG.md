@@ -59,3 +59,13 @@
 - Added `mousemove`, `mouseleave`, and `click` handlers on the canvas to highlight hovered junctions and select clicked junctions during `GAME` state.
 - Added keyboard controls (`Space` to cycle selected junctions, `P` to toggle pause) with `event.repeat` ignored and menu/settings screens excluded.
 - Updated `Renderer.drawPlaceholderNetwork()` in `js/renderer.js` to draw cyan hover and pulsing selection rings around active junctions.
+
+## Phase 7 – Hyphae Network and Commutator Board
+
+**Status:** Complete
+
+### Summary
+- Replaced hardcoded network coordinates with `createHyphaeNetwork()` and `NODE_TYPES` (`start`, `junction`, `exit`) in `js/main.js`.
+- Represented nodes with `{ id, x, y, type }` and connections with `{ id, from, to, color, glow, width }`.
+- Updated `findNearestJunction()` and `cycleJunctionSelection()` to read from `getJunctionNodes(gameState.network)`.
+- Updated `Renderer.drawPlaceholderNetwork()` in `js/renderer.js` to render connections and nodes directly from `state.network` while preserving hover and selection highlights.

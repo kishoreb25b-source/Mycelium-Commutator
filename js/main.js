@@ -30,16 +30,41 @@
 
   const timerEl = document.getElementById("hud-timer");
 
+  const NODE_TYPES = Object.freeze({
+    START: "start",
+    JUNCTION: "junction",
+    EXIT: "exit"
+  });
+
+  function createHyphaeNetwork() {
+    return {
+      nodes: [
+        { id: "start", x: 180, y: 270, type: NODE_TYPES.START },
+        { id: "j1", x: 380, y: 270, type: NODE_TYPES.JUNCTION },
+        { id: "j2", x: 580, y: 195, type: NODE_TYPES.JUNCTION },
+        { id: "j3", x: 580, y: 345, type: NODE_TYPES.JUNCTION },
+        { id: "exit", x: 780, y: 270, type: NODE_TYPES.EXIT }
+      ],
+      connections: [
+        { id: "c1", from: "start", to: "j1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6 },
+        { id: "c2", from: "j1", to: "j2", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6 },
+        { id: "c3", from: "j1", to: "j3", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6 },
+        { id: "c4", from: "j2", to: "exit", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6 },
+        { id: "c5", from: "j3", to: "exit", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6 }
+      ]
+    };
+  }
+
+  function getJunctionNodes(network) {
+    return network.nodes.filter((node) => node.type === NODE_TYPES.JUNCTION);
+  }
+
   const gameState = {
     currentState: GAME_STATES.MENU,
     time: 0,
     elapsedTime: 0,
     particles: [],
-    junctions: [
-      { id: 0, x: 380, y: 270 },
-      { id: 1, x: 580, y: 200 },
-      { id: 2, x: 580, y: 340 }
-    ],
+    network: createHyphaeNetwork(),
     hoveredJunctionIndex: -1,
     selectedJunctionIndex: -1
   };
@@ -104,8 +129,9 @@
   function findNearestJunction(x, y) {
     let nearestIndex = -1;
     let nearestDistSq = JUNCTION_HIT_RADIUS * JUNCTION_HIT_RADIUS;
+    const junctions = getJunctionNodes(gameState.network);
 
-    gameState.junctions.forEach((node, index) => {
+    junctions.forEach((node, index) => {
       const dx = x - node.x;
       const dy = y - node.y;
       const distSq = dx * dx + dy * dy;
@@ -142,9 +168,10 @@
   }
 
   function cycleJunctionSelection() {
-    if (gameState.junctions.length === 0) return;
+    const junctions = getJunctionNodes(gameState.network);
+    if (junctions.length === 0) return;
     gameState.selectedJunctionIndex =
-      (gameState.selectedJunctionIndex + 1) % gameState.junctions.length;
+      (gameState.selectedJunctionIndex + 1) % junctions.length;
   }
 
   function handleKeyDown(event) {
