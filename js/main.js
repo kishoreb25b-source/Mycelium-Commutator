@@ -529,6 +529,21 @@
     }
   }
 
+  function handleCanvasTouchStart(event) {
+    if (gameState.currentState !== GAME_STATES.GAME) return;
+    if (!event.changedTouches || event.changedTouches.length === 0) return;
+
+    event.preventDefault();
+    AudioManager.unlock();
+    const touch = event.changedTouches[0];
+    const pos = getCanvasCoordinates(touch);
+    const index = findNearestJunction(pos.x, pos.y);
+    if (index >= 0) {
+      moveBrushToJunction(index);
+      activateJunction(index);
+    }
+  }
+
   function setupInput() {
     canvas.addEventListener("mousemove", handleCanvasMouseMove);
     canvas.addEventListener("mouseleave", () => {
@@ -536,6 +551,7 @@
       canvas.style.cursor = "default";
     });
     canvas.addEventListener("click", handleCanvasClick);
+    canvas.addEventListener("touchstart", handleCanvasTouchStart, { passive: false });
     window.addEventListener("keydown", handleKeyDown);
   }
 

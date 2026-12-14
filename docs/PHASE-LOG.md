@@ -214,3 +214,12 @@
 - **Level 1 (Spore Cavern):** Preserved the calm dark green/teal cavern palette with soft cyan lighting and gentle tendrils.
 - **Level 2 (Fungal Crossroads):** Added a deeper dark purple/indigo cavern palette, stronger purple/magenta ambient lighting, and denser fungal tendrils.
 - Preserved high contrast in the central network area and all Phase 21 electrical/chute/hazard effects.
+
+## Phase 23 – Responsive Layout and Controls
+
+**Status:** Complete
+
+### Summary
+- Added `touch-action: none` to `#game-canvas` and `@media (max-width: 768px)` responsive HUD wrapping/sizing rules in `css/styles.css`.
+- Added `touchstart` handling (`{ passive: false }`) in `js/main.js` with `event.preventDefault()` to prevent scrolling/zooming and duplicate synthetic clicks on touch devices.
+- Verified `getCanvasCoordinates()` maps scaled pointer/touch coordinates accurately to the 960 × 540 logical canvas.
