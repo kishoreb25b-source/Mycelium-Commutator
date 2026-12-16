@@ -295,3 +295,12 @@
 ### Summary
 - Implemented Level 5 (`LEVEL 5 – MASTER COMMUTATOR`, `100s` time limit) in `js/main.js`, combining `ROTATE_BLOCK` (`rb1`), `MIRROR` (`m1`), `TIMED_GATE` (`tg1`, `tg2`), `SLIDE_BLOCK` (`sb1`, `sb2`), and `SPORE` (`spore1`).
 - Verified all 4 mechanics integrate cleanly through `updateCurrentRouting()`, `updateBlockedConnections()`, `updateTimedGates()`, and `updateOutputSupply()`.
+
+## Phase 32 – Tutorials, Hints and Puzzle Feedback
+
+**Status:** Complete
+
+### Summary
+- Added level-specific `tutorialText` and `hints` for all 5 levels in `js/main.js`.
+- Added the **HINT** button (`#btn-hint`) in `index.html` to cycle through non-intrusive hints in `#hud-bonus`.
+- Added contextual feedback notifications for rotating blocks, stuck/moved slide blocks, mirror angles, and timed gates.

@@ -13,30 +13,55 @@
       id: 1,
       title: "LEVEL 1 – DIRECTION SHIFT",
       description: "Rotate directional blocks to connect paths.",
+      tutorialText: "Click a directional block or press SPACE to rotate it 90° clockwise.",
+      hints: [
+        "Start by rotating the left block (rb1) to point RIGHT.",
+        "Once CHUTE B is full, rotate the right block (rb2) to point UP."
+      ],
       timeLimit: 60
     },
     {
       id: 2,
       title: "LEVEL 2 – BLOCK MOVEMENT",
       description: "Move blocks to clear blocked paths.",
+      tutorialText: "Click or press SPACE on amber blocks to slide them into empty slots.",
+      hints: [
+        "Slide the top block (sb1) into the empty middle slot to open CHUTE A.",
+        "Flip the first junction, then slide sb1 back and move sb2 to open CHUTE B."
+      ],
       timeLimit: 75
     },
     {
       id: 3,
       title: "LEVEL 3 – REFLECTION CHAMBER",
       description: "Rotate mirrors to redirect energy.",
+      tutorialText: "Click or press SPACE on mirrors to toggle between 45° and 135°.",
+      hints: [
+        "Rotate the top mirror (m2) to 45° so energy reflects into CHUTE A.",
+        "Then rotate the center mirror (m1) to 135° to reach CHUTE B."
+      ],
       timeLimit: 80
     },
     {
       id: 4,
       title: "LEVEL 4 – TIMING CHALLENGE",
       description: "Activate switches at the correct time.",
+      tutorialText: "Timed gates alternate OPEN and CLOSED. Click a gate to open it now.",
+      hints: [
+        "Open the top timed gate (tg1) to fill CHUTE A.",
+        "Flip the junction (j1) and open tg2 to fill CHUTE B."
+      ],
       timeLimit: 85
     },
     {
       id: 5,
       title: "LEVEL 5 – MASTER COMMUTATOR",
       description: "Combine all puzzle mechanics to fill both chutes.",
+      tutorialText: "Rotate blocks, slide obstacles, angle mirrors, and time the gates!",
+      hints: [
+        "Rotate rb1 twice to point RIGHT, then slide sb1 to open CHUTE A.",
+        "Angle m1 to 135°, slide sb1 back and sb2 up, and open tg2 for CHUTE B."
+      ],
       timeLimit: 100
     }
   ];
@@ -375,6 +400,7 @@
     pendingLevelIndex: 0,
     tutorialTime: 0,
     autoPlay: false,
+    hintIndex: 0,
     bgThemeIndex: 0,
     unlockedLevelIndex: initialProgress.unlockedLevelIndex,
     progress: initialProgress,
@@ -524,15 +550,21 @@
         junction.y = junction.slots[nextSlot].y;
         gameState.brush.targetX = junction.x;
         gameState.brush.targetY = junction.y;
+        showBonusNotification("Block moved!");
+      } else {
+        showBonusNotification("Block is stuck — move the other block first!");
       }
     } else if (junction.type === NODE_TYPES.ROTATE_BLOCK) {
       const idx = DIRECTIONS.indexOf(junction.dir);
       junction.dir = DIRECTIONS[(idx + 1) % DIRECTIONS.length];
+      showBonusNotification(`Rotated → ${junction.dir}`);
     } else if (junction.type === NODE_TYPES.MIRROR) {
       junction.angleDeg = junction.angleDeg === 45 ? 135 : 45;
+      showBonusNotification(`Mirror → ${junction.angleDeg}°`);
     } else if (junction.type === NODE_TYPES.TIMED_GATE) {
       junction.gateTimer = 0;
       junction.isOpen = true;
+      showBonusNotification("Gate opened!");
     } else {
       junction.state =
         junction.state === JUNCTION_STATES.NORMAL
@@ -584,13 +616,7 @@
     const isHazard = t >= 5.5;
 
     if (tutorialStepTextEl) {
-      if (t < 2.5) {
-        tutorialStepTextEl.textContent = "Step 1: Click a junction or press SPACE to flip its route.";
-      } else if (t < 5.5) {
-        tutorialStepTextEl.textContent = "Step 2: Guide cyan current to fill both CHUTE A and CHUTE B to 100%.";
-      } else {
-        tutorialStepTextEl.textContent = "Step 3: Avoid purple SPORE dead ends — they cause GAME OVER!";
-      }
+      tutorialStepTextEl.textContent = LEVELS[gameState.pendingLevelIndex].tutorialText;
     }
 
     // Draw paths
@@ -935,6 +961,20 @@
     document.getElementById("btn-howtoplay").addEventListener("click", () => setState(GAME_STATES.HOW_TO_PLAY));
     document.getElementById("btn-settings").addEventListener("click", () => setState(GAME_STATES.SETTINGS));
 
+    const hintBtn = document.getElementById("btn-hint");
+    if (hintBtn) {
+      hintBtn.addEventListener("click", () => {
+        const level = LEVELS[gameState.currentLevelIndex];
+        if (level && level.hints && level.hints.length > 0) {
+          const hint = level.hints[gameState.hintIndex % level.hints.length];
+          gameState.hintIndex++;
+          showBonusNotification(`HINT: ${hint}`);
+        }
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+      });
+    }
     document.getElementById("btn-pause").addEventListener("click", () => setState(GAME_STATES.PAUSED));
     if (autoPlayBtn) {
       autoPlayBtn.addEventListener("click", () => {
