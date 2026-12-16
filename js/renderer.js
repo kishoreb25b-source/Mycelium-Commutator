@@ -220,6 +220,20 @@ const Renderer = {
       const toNode = nodeById.get(conn.to);
       if (!fromNode || !toNode) return;
 
+      if (conn.blocked) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.38)";
+        ctx.setLineDash([8, 6]);
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(fromNode.x, fromNode.y);
+        ctx.lineTo(toNode.x, toNode.y);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
       if (conn.active) {
         const pathPulse = 0.78 + 0.16 * Math.sin(time * 5 + idx);
         ctx.strokeStyle = conn.isHazard
@@ -378,6 +392,60 @@ const Renderer = {
         ctx.closePath();
         ctx.fill();
         ctx.restore();
+
+        junctionIndex++;
+      } else if (node.type === "slide_block") {
+        const isHovered = junctionIndex === state.hoveredJunctionIndex;
+
+        // Draw slot track and empty slots once per slide_block
+        if (node.slots && node.id === "sb1") {
+          ctx.save();
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.25)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(node.slots[0].x, node.slots[0].y);
+          ctx.lineTo(node.slots[node.slots.length - 1].x, node.slots[node.slots.length - 1].y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          for (const slot of node.slots) {
+            ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
+            ctx.beginPath();
+            ctx.arc(slot.x, slot.y, 13, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        if (isHovered) {
+          ctx.save();
+          ctx.strokeStyle = "#f59e0b";
+          ctx.shadowColor = "#f59e0b";
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 2;
+          this.roundedRect(ctx, node.x - 18, node.y - 18, 36, 36, 8);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = "#451a03";
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 3;
+        this.roundedRect(ctx, node.x - 14, node.y - 14, 28, 28, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Grip bars on movable block
+        ctx.strokeStyle = "#fcd34d";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(node.x - 5, node.y - 5);
+        ctx.lineTo(node.x + 5, node.y - 5);
+        ctx.moveTo(node.x - 5, node.y);
+        ctx.lineTo(node.x + 5, node.y);
+        ctx.moveTo(node.x - 5, node.y + 5);
+        ctx.lineTo(node.x + 5, node.y + 5);
+        ctx.stroke();
 
         junctionIndex++;
       } else if (node.type === "start") {

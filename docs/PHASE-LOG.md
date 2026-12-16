@@ -259,3 +259,12 @@
 - Implemented Level 1 (`LEVEL 1 – DIRECTION SHIFT`) using `NODE_TYPES.ROTATE_BLOCK` (`rb1`, `rb2`) with 4-way clockwise rotation (`UP`, `RIGHT`, `DOWN`, `LEFT`) in `js/main.js`.
 - Updated `updateCurrentRouting()` to route energy along `c.dir === current.dir` for `ROTATE_BLOCK` nodes, preserving `spore1` and `spore2` hazards and dual-chute (`CHUTE A` / `CHUTE B`) completion.
 - Added `rotate_block` rendering with directional arrows and hover/flip feedback in `js/renderer.js`.
+
+## Phase 28 – Level 2: Block Movement
+
+**Status:** Complete
+
+### Summary
+- Implemented Level 2 (`LEVEL 2 – BLOCK MOVEMENT`) using `NODE_TYPES.SLIDE_BLOCK` (`sb1`, `sb2`) across 3 vertical slots (`c4`, empty middle slot, `c6`) in `js/main.js`.
+- Added `updateBlockedConnections(network)` to set `conn.blocked` dynamically based on `SLIDE_BLOCK` positions before `updateCurrentRouting()`.
+- Added slot-track, empty-slot, blocked-path, and movable-block rendering in `js/renderer.js`.

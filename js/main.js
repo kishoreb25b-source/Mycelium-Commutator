@@ -107,32 +107,32 @@
 
   function createHyphaeNetwork(levelIndex = 0) {
     if (levelIndex === 1) {
+      const slideSlots = [
+        { x: 630, y: 185, blocksConnId: "c4" },
+        { x: 630, y: 270, blocksConnId: null },
+        { x: 630, y: 355, blocksConnId: "c6" }
+      ];
       return {
         nodes: [
-          { id: "start", x: 150, y: 270, type: NODE_TYPES.START, energized: true },
-          { id: "j1", x: 300, y: 270, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
-          { id: "j2", x: 460, y: 185, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
-          { id: "j3", x: 460, y: 355, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
-          { id: "j4", x: 620, y: 185, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
-          { id: "j5", x: 620, y: 355, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
-          { id: "exitA", x: 780, y: 185, type: NODE_TYPES.EXIT, label: "CHUTE A", color: "#2de2e6", energized: false, supply: 0, targetSupply: 100 },
-          { id: "exitB", x: 780, y: 355, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 },
-          { id: "spore1", x: 460, y: 105, type: NODE_TYPES.SPORE, energized: false, phase: 0.3 },
-          { id: "spore2", x: 460, y: 435, type: NODE_TYPES.SPORE, energized: false, phase: 1.5 },
-          { id: "spore3", x: 620, y: 270, type: NODE_TYPES.SPORE, energized: false, phase: 2.6 }
+          { id: "start", x: 160, y: 270, type: NODE_TYPES.START, energized: true },
+          { id: "j1", x: 320, y: 270, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
+          { id: "j2", x: 500, y: 185, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
+          { id: "j3", x: 500, y: 355, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
+          { id: "sb1", x: 630, y: 185, type: NODE_TYPES.SLIDE_BLOCK, slotIndex: 0, initialSlotIndex: 0, slots: slideSlots, flipPulse: 0 },
+          { id: "sb2", x: 630, y: 355, type: NODE_TYPES.SLIDE_BLOCK, slotIndex: 2, initialSlotIndex: 2, slots: slideSlots, flipPulse: 0 },
+          { id: "exitA", x: 760, y: 185, type: NODE_TYPES.EXIT, label: "CHUTE A", color: "#2de2e6", energized: false, supply: 0, targetSupply: 100 },
+          { id: "exitB", x: 760, y: 355, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 },
+          { id: "spore1", x: 500, y: 105, type: NODE_TYPES.SPORE, energized: false, phase: 0.3 },
+          { id: "spore2", x: 500, y: 435, type: NODE_TYPES.SPORE, energized: false, phase: 1.5 }
         ],
         connections: [
           { id: "c1", from: "start", to: "j1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
           { id: "c2", from: "j1", to: "j2", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
           { id: "c3", from: "j1", to: "j3", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
-          { id: "c4", from: "j2", to: "j4", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c4", from: "j2", to: "exitA", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false, blocked: true },
           { id: "c5", from: "j2", to: "spore1", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true },
-          { id: "c6", from: "j3", to: "j5", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
-          { id: "c7", from: "j3", to: "spore2", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true },
-          { id: "c8", from: "j4", to: "exitA", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false },
-          { id: "c9", from: "j4", to: "spore3", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true },
-          { id: "c10", from: "j5", to: "exitB", color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false },
-          { id: "c11", from: "j5", to: "spore3", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true }
+          { id: "c6", from: "j3", to: "exitB", color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false, blocked: true },
+          { id: "c7", from: "j3", to: "spore2", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true }
         ]
       };
     }
@@ -158,7 +158,23 @@
     };
   }
 
+  function updateBlockedConnections(network) {
+    for (const conn of network.connections) {
+      conn.blocked = false;
+    }
+    for (const node of network.nodes) {
+      if (node.type === NODE_TYPES.SLIDE_BLOCK && node.slots) {
+        const slot = node.slots[node.slotIndex];
+        if (slot && slot.blocksConnId) {
+          const conn = network.connections.find((c) => c.id === slot.blocksConnId);
+          if (conn) conn.blocked = true;
+        }
+      }
+    }
+  }
+
   function updateCurrentRouting(network) {
+    updateBlockedConnections(network);
     const nodeById = new Map(network.nodes.map((n) => [n.id, n]));
     for (const node of network.nodes) node.energized = false;
     for (const conn of network.connections) conn.active = false;
@@ -215,7 +231,10 @@
 
   function getJunctionNodes(network) {
     return network.nodes.filter(
-      (node) => node.type === NODE_TYPES.JUNCTION || node.type === NODE_TYPES.ROTATE_BLOCK
+      (node) =>
+        node.type === NODE_TYPES.JUNCTION ||
+        node.type === NODE_TYPES.ROTATE_BLOCK ||
+        node.type === NODE_TYPES.SLIDE_BLOCK
     );
   }
 
@@ -408,7 +427,24 @@
     const junction = junctions[index];
     if (!junction) return;
 
-    if (junction.type === NODE_TYPES.ROTATE_BLOCK) {
+    if (junction.type === NODE_TYPES.SLIDE_BLOCK && junction.slots) {
+      const occupied = new Set(
+        gameState.network.nodes
+          .filter((n) => n.type === NODE_TYPES.SLIDE_BLOCK && n.id !== junction.id)
+          .map((n) => n.slotIndex)
+      );
+      const candidates = [junction.slotIndex - 1, junction.slotIndex + 1].filter(
+        (s) => s >= 0 && s < junction.slots.length && !occupied.has(s)
+      );
+      if (candidates.length > 0) {
+        const nextSlot = candidates[0];
+        junction.slotIndex = nextSlot;
+        junction.x = junction.slots[nextSlot].x;
+        junction.y = junction.slots[nextSlot].y;
+        gameState.brush.targetX = junction.x;
+        gameState.brush.targetY = junction.y;
+      }
+    } else if (junction.type === NODE_TYPES.ROTATE_BLOCK) {
       const idx = DIRECTIONS.indexOf(junction.dir);
       junction.dir = DIRECTIONS[(idx + 1) % DIRECTIONS.length];
     } else {
@@ -580,7 +616,24 @@
     }
     const junctions = getJunctionNodes(gameState.network);
     for (const junction of junctions) {
-      if (junction.type === NODE_TYPES.ROTATE_BLOCK) {
+      if (junction.type === NODE_TYPES.SLIDE_BLOCK && junction.slots) {
+      const occupied = new Set(
+        gameState.network.nodes
+          .filter((n) => n.type === NODE_TYPES.SLIDE_BLOCK && n.id !== junction.id)
+          .map((n) => n.slotIndex)
+      );
+      const candidates = [junction.slotIndex - 1, junction.slotIndex + 1].filter(
+        (s) => s >= 0 && s < junction.slots.length && !occupied.has(s)
+      );
+      if (candidates.length > 0) {
+        const nextSlot = candidates[0];
+        junction.slotIndex = nextSlot;
+        junction.x = junction.slots[nextSlot].x;
+        junction.y = junction.slots[nextSlot].y;
+        gameState.brush.targetX = junction.x;
+        gameState.brush.targetY = junction.y;
+      }
+    } else if (junction.type === NODE_TYPES.ROTATE_BLOCK) {
         junction.dir = junction.initialDir || "RIGHT";
       } else {
         junction.state = JUNCTION_STATES.NORMAL;
