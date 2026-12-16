@@ -26,6 +26,7 @@
   const GAME_STATES = Object.freeze({
     MENU: "menu",
     LEVEL_SELECT: "levelselect",
+    TUTORIAL: "tutorial",
     HOW_TO_PLAY: "howtoplay",
     SETTINGS: "settings",
     GAME: "game",
@@ -40,6 +41,7 @@
   const screens = {
     [GAME_STATES.MENU]: document.getElementById("screen-menu"),
     [GAME_STATES.LEVEL_SELECT]: document.getElementById("screen-level-select"),
+    [GAME_STATES.TUTORIAL]: document.getElementById("screen-tutorial"),
     [GAME_STATES.GAME]: document.getElementById("screen-play"),
     [GAME_STATES.PAUSED]: document.getElementById("screen-paused"),
     [GAME_STATES.WIN]: document.getElementById("screen-win"),
@@ -61,6 +63,11 @@
   const winStatsEl = document.getElementById("win-stats");
   const nextLevelBtn = document.getElementById("btn-next-level");
   const levelListEl = document.getElementById("level-list");
+  const autoPlayBtn = document.getElementById("btn-autoplay");
+  const tutorialCanvas = document.getElementById("tutorial-canvas");
+  const tutorialCtx = tutorialCanvas ? tutorialCanvas.getContext("2d") : null;
+  const tutorialTitleEl = document.getElementById("tutorial-title");
+  const tutorialStepTextEl = document.getElementById("tutorial-step-text");
 
   const NODE_TYPES = Object.freeze({
     START: "start",
@@ -238,6 +245,10 @@
   const gameState = {
     currentState: GAME_STATES.MENU,
     currentLevelIndex: 0,
+    pendingLevelIndex: 0,
+    tutorialTime: 0,
+    autoPlay: false,
+    bgThemeIndex: 0,
     unlockedLevelIndex: initialProgress.unlockedLevelIndex,
     progress: initialProgress,
     time: 0,
@@ -307,8 +318,7 @@
 
       if (unlocked) {
         btn.addEventListener("click", () => {
-          loadLevel(index);
-          setState(GAME_STATES.GAME);
+          showLevelTutorial(index);
         });
       }
 
@@ -323,6 +333,9 @@
       renderLevelSelect();
     }
     if (nextState === GAME_STATES.GAME) {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
       AudioManager.startAmbience();
     } else {
       AudioManager.stopAmbience();
@@ -373,6 +386,7 @@
         ? JUNCTION_STATES.FLIPPED
         : JUNCTION_STATES.NORMAL;
     junction.flipPulse = 1;
+    gameState.bgThemeIndex = (gameState.bgThemeIndex + 1) % 4;
     AudioManager.playEffect("flip");
     if (junction.id === "j1") {
       gameState.rotor.pulse = 1;
@@ -383,6 +397,120 @@
     gameState.rotor.angle = 0;
     gameState.rotor.orientationAngle = gameState.rotor.targetOrientationAngle;
     gameState.rotor.pulse = 0;
+  }
+
+  function showLevelTutorial(levelIndex) {
+    if (levelIndex < 0 || levelIndex >= LEVELS.length) return;
+    if (levelIndex > gameState.unlockedLevelIndex) return;
+    gameState.pendingLevelIndex = levelIndex;
+    gameState.tutorialTime = 0;
+    if (tutorialTitleEl) {
+      tutorialTitleEl.textContent = `${LEVELS[levelIndex].title} – TUTORIAL`;
+    }
+    setState(GAME_STATES.TUTORIAL);
+  }
+
+  function renderTutorialPreview() {
+    if (!tutorialCtx || !tutorialCanvas) return;
+    const w = tutorialCanvas.width;
+    const h = tutorialCanvas.height;
+    const t = gameState.tutorialTime % 8;
+
+    tutorialCtx.clearRect(0, 0, w, h);
+    tutorialCtx.fillStyle = "#041110";
+    tutorialCtx.fillRect(0, 0, w, h);
+
+    const start = { x: 60, y: 110 };
+    const j1 = { x: 185, y: 110 };
+    const chuteA = { x: 375, y: 55 };
+    const chuteB = { x: 375, y: 165 };
+    const spore = { x: 280, y: 175 };
+
+    const isFlipped = t >= 2.5 && t < 5.5;
+    const isHazard = t >= 5.5;
+
+    if (tutorialStepTextEl) {
+      if (t < 2.5) {
+        tutorialStepTextEl.textContent = "Step 1: Click a junction or press SPACE to flip its route.";
+      } else if (t < 5.5) {
+        tutorialStepTextEl.textContent = "Step 2: Guide cyan current to fill both CHUTE A and CHUTE B to 100%.";
+      } else {
+        tutorialStepTextEl.textContent = "Step 3: Avoid purple SPORE dead ends — they cause GAME OVER!";
+      }
+    }
+
+    // Draw paths
+    tutorialCtx.lineCap = "round";
+    const drawSeg = (a, b, active, color) => {
+      tutorialCtx.strokeStyle = active ? color : "rgba(20, 184, 166, 0.22)";
+      tutorialCtx.lineWidth = active ? 5 : 3;
+      tutorialCtx.beginPath();
+      tutorialCtx.moveTo(a.x, a.y);
+      tutorialCtx.lineTo(b.x, b.y);
+      tutorialCtx.stroke();
+    };
+
+    drawSeg(start, j1, true, "#2de2e6");
+    drawSeg(j1, chuteA, !isFlipped && !isHazard, "#2de2e6");
+    drawSeg(j1, chuteB, isFlipped && !isHazard, "#a855f7");
+    drawSeg(j1, spore, isHazard, "#d946ef");
+
+    // Moving current dot
+    const p = (t * 0.9) % 1;
+    const target = isHazard ? spore : isFlipped ? chuteB : chuteA;
+    const cx = p < 0.45 ? start.x + (j1.x - start.x) * (p / 0.45) : j1.x + (target.x - j1.x) * ((p - 0.45) / 0.55);
+    const cy = p < 0.45 ? start.y : j1.y + (target.y - j1.y) * ((p - 0.45) / 0.55);
+    tutorialCtx.fillStyle = "#e6fffb";
+    tutorialCtx.beginPath();
+    tutorialCtx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+    tutorialCtx.fill();
+
+    // Nodes
+    tutorialCtx.fillStyle = "#14b8a6";
+    tutorialCtx.beginPath();
+    tutorialCtx.arc(start.x, start.y, 11, 0, Math.PI * 2);
+    tutorialCtx.fill();
+
+    tutorialCtx.fillStyle = isFlipped ? "#0d3533" : "#0a2422";
+    tutorialCtx.strokeStyle = isFlipped ? "#2de2e6" : "#a855f7";
+    tutorialCtx.lineWidth = 3;
+    tutorialCtx.beginPath();
+    tutorialCtx.arc(j1.x, j1.y, 12, 0, Math.PI * 2);
+    tutorialCtx.fill();
+    tutorialCtx.stroke();
+
+    // Brush ring
+    tutorialCtx.strokeStyle = "#2de2e6";
+    tutorialCtx.lineWidth = 2;
+    tutorialCtx.setLineDash([5, 3]);
+    tutorialCtx.beginPath();
+    tutorialCtx.arc(j1.x, j1.y, 18, 0, Math.PI * 2);
+    tutorialCtx.stroke();
+    tutorialCtx.setLineDash([]);
+
+    // Chutes
+    tutorialCtx.fillStyle = "#2de2e6";
+    tutorialCtx.beginPath();
+    tutorialCtx.arc(chuteA.x, chuteA.y, 12, 0, Math.PI * 2);
+    tutorialCtx.fill();
+    tutorialCtx.fillStyle = "#e6fffb";
+    tutorialCtx.font = "bold 11px Segoe UI, sans-serif";
+    tutorialCtx.fillText("CHUTE A", chuteA.x + 18, chuteA.y + 4);
+
+    tutorialCtx.fillStyle = "#a855f7";
+    tutorialCtx.beginPath();
+    tutorialCtx.arc(chuteB.x, chuteB.y, 12, 0, Math.PI * 2);
+    tutorialCtx.fill();
+    tutorialCtx.fillStyle = "#e6fffb";
+    tutorialCtx.fillText("CHUTE B", chuteB.x + 18, chuteB.y + 4);
+
+    // Spore
+    tutorialCtx.fillStyle = isHazard ? "#d946ef" : "#7e22ce";
+    tutorialCtx.beginPath();
+    tutorialCtx.arc(spore.x, spore.y, 10, 0, Math.PI * 2);
+    tutorialCtx.fill();
+    tutorialCtx.fillStyle = "#f0abfc";
+    tutorialCtx.fillText("SPORE!", spore.x + 15, spore.y + 4);
   }
 
   function loadLevel(levelIndex) {
@@ -520,8 +648,9 @@
       return;
     }
 
-    if (state === GAME_STATES.GAME && event.code === "Space") {
+    if (state === GAME_STATES.GAME && (event.code === "Space" || event.key === " ")) {
       event.preventDefault();
+      AudioManager.unlock();
       if (gameState.selectedJunctionIndex < 0) {
         moveBrushToJunction(0);
       }
@@ -617,7 +746,14 @@
     });
 
     document.getElementById("btn-play").addEventListener("click", () => {
-      loadLevel(0);
+      showLevelTutorial(0);
+    });
+    document.getElementById("btn-start-level").addEventListener("click", () => {
+      loadLevel(gameState.pendingLevelIndex);
+      setState(GAME_STATES.GAME);
+    });
+    document.getElementById("btn-skip-tutorial").addEventListener("click", () => {
+      loadLevel(gameState.pendingLevelIndex);
       setState(GAME_STATES.GAME);
     });
     document.getElementById("btn-level-select").addEventListener("click", () => setState(GAME_STATES.LEVEL_SELECT));
@@ -625,6 +761,16 @@
     document.getElementById("btn-settings").addEventListener("click", () => setState(GAME_STATES.SETTINGS));
 
     document.getElementById("btn-pause").addEventListener("click", () => setState(GAME_STATES.PAUSED));
+    if (autoPlayBtn) {
+      autoPlayBtn.addEventListener("click", () => {
+        gameState.autoPlay = !gameState.autoPlay;
+        autoPlayBtn.textContent = `AUTO: ${gameState.autoPlay ? "ON" : "OFF"}`;
+        autoPlayBtn.classList.toggle("btn-auto-on", gameState.autoPlay);
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+      });
+    }
     document.getElementById("btn-resume").addEventListener("click", () => setState(GAME_STATES.GAME));
     document.getElementById("btn-restart").addEventListener("click", () => {
       loadLevel(gameState.currentLevelIndex);
@@ -638,8 +784,7 @@
     document.getElementById("btn-gameover-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
     document.getElementById("btn-next-level").addEventListener("click", () => {
       if (gameState.unlockedLevelIndex >= 1) {
-        loadLevel(1);
-        setState(GAME_STATES.GAME);
+        showLevelTutorial(1);
       }
     });
     document.getElementById("btn-win-levels").addEventListener("click", () => setState(GAME_STATES.LEVEL_SELECT));
@@ -826,6 +971,10 @@
       gameState.hazardFlash = Math.max(0, gameState.hazardFlash - dt * 2.5);
     }
 
+    if (gameState.currentState === GAME_STATES.TUTORIAL) {
+      gameState.tutorialTime += dt;
+    }
+
     if (gameState.currentState === GAME_STATES.GAME) {
       gameState.timeRemaining = Math.max(0, gameState.timeRemaining - dt);
       if (timerEl) {
@@ -848,6 +997,22 @@
 
       updateCurrentParticles(dt);
       updateOutputSupply(gameState.network, dt);
+
+      if (gameState.autoPlay) {
+        const exits = gameState.network.nodes.filter((n) => n.type === NODE_TYPES.EXIT);
+        const junctions = getJunctionNodes(gameState.network);
+        const j1 = junctions[0];
+        if (j1 && exits.length >= 2) {
+          const [chuteA, chuteB] = exits;
+          if (chuteA.supply < chuteA.targetSupply && j1.state !== JUNCTION_STATES.NORMAL) {
+            moveBrushToJunction(0);
+            activateJunction(0);
+          } else if (chuteA.supply >= chuteA.targetSupply && chuteB.supply < chuteB.targetSupply && j1.state !== JUNCTION_STATES.FLIPPED) {
+            moveBrushToJunction(0);
+            activateJunction(0);
+          }
+        }
+      }
 
       const rotor = gameState.rotor;
       rotor.angle = (rotor.angle + rotor.speed * dt) % (Math.PI * 2);
@@ -880,6 +1045,9 @@
 
   function render() {
     Renderer.render(ctx, CANVAS_WIDTH, CANVAS_HEIGHT, gameState);
+    if (gameState.currentState === GAME_STATES.TUTORIAL) {
+      renderTutorialPreview();
+    }
   }
 
   let lastTimestamp = 0;

@@ -13,7 +13,8 @@ const Renderer = {
 
   render(ctx, width, height, state) {
     const levelIndex = state.currentLevelIndex || 0;
-    this.drawBackground(ctx, width, height, state.time, levelIndex);
+    const bgTheme = state.bgThemeIndex || 0;
+    this.drawBackground(ctx, width, height, state.time, levelIndex, bgTheme);
     this.drawCaveWalls(ctx, width, height, state.time);
     this.drawCavernHills(ctx, width, height);
     this.drawMyceliumTendrils(ctx, width, height, state.time, levelIndex);
@@ -30,31 +31,31 @@ const Renderer = {
     }
   },
 
-  drawBackground(ctx, width, height, time, levelIndex = 0) {
-    const isLevel2 = levelIndex === 1;
+  drawBackground(ctx, width, height, time, levelIndex = 0, bgTheme = 0) {
+    const themes = [
+      { top: "#051110", mid: "#071b1a", bot: "#100e20", left: "rgba(20, 184, 166, 0.18)", right: "rgba(168, 85, 247, 0.16)" },
+      { top: "#0c0718", mid: "#170b2b", bot: "#240a2a", left: "rgba(168, 85, 247, 0.24)", right: "rgba(217, 70, 239, 0.2)" },
+      { top: "#04140d", mid: "#072619", bot: "#0d1f16", left: "rgba(16, 185, 129, 0.22)", right: "rgba(45, 226, 230, 0.18)" },
+      { top: "#070b1a", mid: "#0d1530", bot: "#180d2e", left: "rgba(56, 189, 248, 0.22)", right: "rgba(192, 132, 252, 0.2)" }
+    ];
+    const theme = themes[(bgTheme + levelIndex) % themes.length];
     const grad = ctx.createLinearGradient(0, 0, 0, height);
-    if (isLevel2) {
-      grad.addColorStop(0, "#060912");
-      grad.addColorStop(0.5, "#0e0c1f");
-      grad.addColorStop(1, "#170a24");
-    } else {
-      grad.addColorStop(0, "#051110");
-      grad.addColorStop(0.5, "#071b1a");
-      grad.addColorStop(1, "#100e20");
-    }
+    grad.addColorStop(0, theme.top);
+    grad.addColorStop(0.5, theme.mid);
+    grad.addColorStop(1, theme.bot);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
     // Subtle animated ambient lighting near edges
     const shift = Math.sin(time * 0.6) * 18;
     const leftGlow = ctx.createRadialGradient(140 + shift, height * 0.35, 20, 140 + shift, height * 0.35, 280);
-    leftGlow.addColorStop(0, isLevel2 ? "rgba(168, 85, 247, 0.2)" : "rgba(20, 184, 166, 0.14)");
+    leftGlow.addColorStop(0, theme.left);
     leftGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = leftGlow;
     ctx.fillRect(0, 0, width, height);
 
     const rightGlow = ctx.createRadialGradient(width - 140 - shift, height * 0.6, 20, width - 140 - shift, height * 0.6, 280);
-    rightGlow.addColorStop(0, isLevel2 ? "rgba(217, 70, 239, 0.16)" : "rgba(168, 85, 247, 0.13)");
+    rightGlow.addColorStop(0, theme.right);
     rightGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = rightGlow;
     ctx.fillRect(0, 0, width, height);
@@ -155,25 +156,6 @@ const Renderer = {
       }
       ctx.stroke();
     }
-    // Draw rotating rotor near central commutator junction
-    if (state.rotor) {
-      this.drawRotor(ctx, state.rotor, pulse);
-    }
-
-    // Draw brush indicator around the selected junction
-    if (state.brush) {
-      ctx.save();
-      ctx.strokeStyle = "#2de2e6";
-      ctx.shadowColor = "#2de2e6";
-      ctx.shadowBlur = 16 * pulse;
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([6, 4]);
-      ctx.beginPath();
-      ctx.arc(state.brush.x, state.brush.y, 21 + pulse * 1.5, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
     ctx.restore();
   },
 
@@ -198,8 +180,7 @@ const Renderer = {
 
       // Stem
       ctx.fillStyle = "#bfe8e2";
-      ctx.beginPath();
-      ctx.roundRect(-stemW / 2, -stemH, stemW, stemH, 6 * m.scale);
+      this.roundedRect(ctx, -stemW / 2, -stemH, stemW, stemH, 6 * m.scale);
       ctx.fill();
 
       // Cap
@@ -324,7 +305,7 @@ const Renderer = {
           ctx.restore();
         }
 
-        ctx.fillStyle = isFlipped ? "#0d3533" : "#0a2422";
+        ctx.fillStyle = isFlipped ? "#155e75" : "#0a2422";
         ctx.strokeStyle = isFlipped ? "#2de2e6" : "#a855f7";
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -396,15 +377,13 @@ const Renderer = {
         ctx.fillStyle = "#041110";
         ctx.strokeStyle = chuteColor;
         ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(barX, barY, barW, barH, 6);
+        this.roundedRect(ctx, barX, barY, barW, barH, 6);
         ctx.fill();
         ctx.stroke();
 
         if (ratio > 0) {
           ctx.fillStyle = chuteColor;
-          ctx.beginPath();
-          ctx.roundRect(barX + 2, barY + 2, (barW - 4) * ratio, barH - 4, 4);
+          this.roundedRect(ctx, barX + 2, barY + 2, (barW - 4) * ratio, barH - 4, 4);
           ctx.fill();
         }
 
@@ -524,6 +503,21 @@ const Renderer = {
     ctx.restore();
 
     ctx.restore();
+  },
+
+  roundedRect(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + width - r, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+    ctx.lineTo(x + width, y + height - r);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+    ctx.lineTo(x + r, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
   },
 
   drawParticles(ctx, particles) {

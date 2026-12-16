@@ -241,6 +241,13 @@ body {
   font-size: 0.82rem;
 }
 
+.btn-auto-on {
+  background: linear-gradient(135deg, var(--accent-teal), var(--accent-cyan));
+  color: #041312;
+  border-color: transparent;
+  box-shadow: 0 0 14px rgba(45, 226, 230, 0.55);
+}
+
 .hud-bottom {
   display: flex;
   flex-direction: column;
@@ -391,6 +398,20 @@ body {
   width: 100%;
   accent-color: var(--accent-cyan);
   cursor: pointer;
+}
+
+.tutorial-card {
+  max-width: 520px;
+}
+
+#tutorial-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(45, 226, 230, 0.4);
+  background: #041110;
+  margin-bottom: 12px;
 }
 
 @media (max-width: 768px) {
