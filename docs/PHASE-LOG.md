@@ -304,3 +304,12 @@
 - Added level-specific `tutorialText` and `hints` for all 5 levels in `js/main.js`.
 - Added the **HINT** button (`#btn-hint`) in `index.html` to cycle through non-intrusive hints in `#hud-bonus`.
 - Added contextual feedback notifications for rotating blocks, stuck/moved slide blocks, mirror angles, and timed gates.
+
+## Phase 33 – Progression, Scoring and Save Verification
+
+**Status:** Complete
+
+### Summary
+- Verified 5-level progression (`unlockedLevelIndex` `0..4`), `renderLevelSelect()` lock gating, and `loadLevel()` guards in `js/main.js`.
+- Verified scoring rules (`10` pts/1%, `+250` chute full, `+500` completion, `+15`/sec) and duplicate-award prevention (`awardedSupply`, `fullBonusAwarded`).
+- Verified `g1284_player_progress` `localStorage` backward-compatibility with older 2-level saves and safe fallback defaults.
