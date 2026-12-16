@@ -287,3 +287,11 @@
 - Implemented Level 4 (`LEVEL 4 – TIMING CHALLENGE`) using `NODE_TYPES.TIMED_GATE` (`tg1`, `tg2`) with deterministic `4.0s` cycles (`2.0s` `OPEN`, `2.0s` `CLOSED`, offset by `2.0s`) in `js/main.js`.
 - Added `updateTimedGates(network, dt)` to update gate states and immediately refresh `updateCurrentRouting()`, while clicking/`SPACE` on a gate resets its `OPEN` window.
 - Added `timed_gate` rendering with `OPEN`/`CLOSED` colors and a circular countdown arc in `js/renderer.js`.
+
+## Phase 31 – Level 5: Master Commutator
+
+**Status:** Complete
+
+### Summary
+- Implemented Level 5 (`LEVEL 5 – MASTER COMMUTATOR`, `100s` time limit) in `js/main.js`, combining `ROTATE_BLOCK` (`rb1`), `MIRROR` (`m1`), `TIMED_GATE` (`tg1`, `tg2`), `SLIDE_BLOCK` (`sb1`, `sb2`), and `SPORE` (`spore1`).
+- Verified all 4 mechanics integrate cleanly through `updateCurrentRouting()`, `updateBlockedConnections()`, `updateTimedGates()`, and `updateOutputSupply()`.

@@ -106,6 +106,37 @@
   const DIRECTIONS = Object.freeze(["UP", "RIGHT", "DOWN", "LEFT"]);
 
   function createHyphaeNetwork(levelIndex = 0) {
+    if (levelIndex === 4) {
+      const slideSlots = [
+        { x: 590, y: 175, blocksConnId: "c4" },
+        { x: 590, y: 270, blocksConnId: null },
+        { x: 590, y: 365, blocksConnId: "c5" }
+      ];
+      return {
+        nodes: [
+          { id: "start", x: 140, y: 270, type: NODE_TYPES.START, energized: true },
+          { id: "rb1", x: 270, y: 270, type: NODE_TYPES.ROTATE_BLOCK, dir: "LEFT", initialDir: "LEFT", flipPulse: 0, energized: false },
+          { id: "m1", x: 410, y: 270, type: NODE_TYPES.MIRROR, angleDeg: 45, initialAngleDeg: 45, flipPulse: 0, energized: false },
+          { id: "tg1", x: 410, y: 175, type: NODE_TYPES.TIMED_GATE, isOpen: false, gatePeriod: 4.0, gateTimer: 2.0, initialGateTimer: 2.0, flipPulse: 0, energized: false },
+          { id: "tg2", x: 410, y: 365, type: NODE_TYPES.TIMED_GATE, isOpen: true, gatePeriod: 4.0, gateTimer: 0.0, initialGateTimer: 0.0, flipPulse: 0, energized: false },
+          { id: "sb1", x: 590, y: 175, type: NODE_TYPES.SLIDE_BLOCK, slotIndex: 0, initialSlotIndex: 0, slots: slideSlots, flipPulse: 0 },
+          { id: "sb2", x: 590, y: 365, type: NODE_TYPES.SLIDE_BLOCK, slotIndex: 2, initialSlotIndex: 2, slots: slideSlots, flipPulse: 0 },
+          { id: "exitA", x: 760, y: 175, type: NODE_TYPES.EXIT, label: "CHUTE A", color: "#2de2e6", energized: false, supply: 0, targetSupply: 100 },
+          { id: "exitB", x: 760, y: 365, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 },
+          { id: "spore1", x: 270, y: 410, type: NODE_TYPES.SPORE, energized: false, phase: 0.7 }
+        ],
+        connections: [
+          { id: "c1", from: "start", to: "rb1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c2", from: "rb1", to: "m1", dir: "RIGHT", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c3", from: "rb1", to: "spore1", dir: "DOWN", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true },
+          { id: "c6", from: "m1", to: "tg1", angleDeg: 45, color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c7", from: "m1", to: "tg2", angleDeg: 135, color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c4", from: "tg1", to: "exitA", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false, blocked: true },
+          { id: "c5", from: "tg2", to: "exitB", color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false, blocked: true }
+        ]
+      };
+    }
+
     if (levelIndex === 3) {
       return {
         nodes: [
