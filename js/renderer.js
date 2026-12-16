@@ -448,6 +448,56 @@ const Renderer = {
         ctx.stroke();
 
         junctionIndex++;
+      } else if (node.type === "mirror") {
+        const isHovered = junctionIndex === state.hoveredJunctionIndex;
+        const rad = ((node.angleDeg || 45) * Math.PI) / 180;
+
+        if (node.flipPulse > 0) {
+          ctx.save();
+          ctx.strokeStyle = "#2de2e6";
+          ctx.globalAlpha = node.flipPulse * 0.85;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 16 + (1 - node.flipPulse) * 16, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (isHovered) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(45, 226, 230, 0.7)";
+          ctx.shadowColor = "#2de2e6";
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 18, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = node.energized ? "#0e4f5c" : "#071b1a";
+        ctx.strokeStyle = node.energized ? "#67e8f9" : "#2de2e6";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Mirror reflective bar
+        ctx.save();
+        ctx.translate(node.x, node.y);
+        ctx.rotate(rad);
+        ctx.strokeStyle = "#e6fffb";
+        ctx.shadowColor = "#67e8f9";
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-10, 0);
+        ctx.lineTo(10, 0);
+        ctx.stroke();
+        ctx.restore();
+
+        junctionIndex++;
       } else if (node.type === "start") {
         ctx.fillStyle = "#14b8a6";
         ctx.shadowColor = "#14b8a6";

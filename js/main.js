@@ -106,6 +106,28 @@
   const DIRECTIONS = Object.freeze(["UP", "RIGHT", "DOWN", "LEFT"]);
 
   function createHyphaeNetwork(levelIndex = 0) {
+    if (levelIndex === 2) {
+      return {
+        nodes: [
+          { id: "start", x: 160, y: 270, type: NODE_TYPES.START, energized: true },
+          { id: "m1", x: 340, y: 270, type: NODE_TYPES.MIRROR, angleDeg: 45, initialAngleDeg: 45, flipPulse: 0, energized: false },
+          { id: "m2", x: 340, y: 145, type: NODE_TYPES.MIRROR, angleDeg: 135, initialAngleDeg: 135, flipPulse: 0, energized: false },
+          { id: "m3", x: 340, y: 395, type: NODE_TYPES.MIRROR, angleDeg: 45, initialAngleDeg: 45, flipPulse: 0, energized: false },
+          { id: "exitA", x: 760, y: 145, type: NODE_TYPES.EXIT, label: "CHUTE A", color: "#2de2e6", energized: false, supply: 0, targetSupply: 100 },
+          { id: "exitB", x: 760, y: 395, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 },
+          { id: "spore2", x: 540, y: 395, type: NODE_TYPES.SPORE, energized: false, phase: 1.2 }
+        ],
+        connections: [
+          { id: "c1", from: "start", to: "m1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c2", from: "m1", to: "m2", angleDeg: 45, color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c3", from: "m1", to: "m3", angleDeg: 135, color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c4", from: "m2", to: "exitA", angleDeg: 45, color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c5", from: "m3", to: "exitB", angleDeg: 45, color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false },
+          { id: "c6", from: "m3", to: "spore2", angleDeg: 135, color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true }
+        ]
+      };
+    }
+
     if (levelIndex === 1) {
       const slideSlots = [
         { x: 630, y: 185, blocksConnId: "c4" },
@@ -196,6 +218,8 @@
         chosen = outgoing;
       } else if (current.type === NODE_TYPES.ROTATE_BLOCK) {
         chosen = outgoing.filter((c) => c.dir === current.dir);
+      } else if (current.type === NODE_TYPES.MIRROR) {
+        chosen = outgoing.filter((c) => c.angleDeg === current.angleDeg);
       } else if (current.type === NODE_TYPES.JUNCTION) {
         if (outgoing.length >= 2) {
           chosen = [current.state === JUNCTION_STATES.FLIPPED ? outgoing[1] : outgoing[0]];
@@ -234,7 +258,8 @@
       (node) =>
         node.type === NODE_TYPES.JUNCTION ||
         node.type === NODE_TYPES.ROTATE_BLOCK ||
-        node.type === NODE_TYPES.SLIDE_BLOCK
+        node.type === NODE_TYPES.SLIDE_BLOCK ||
+        node.type === NODE_TYPES.MIRROR
     );
   }
 
@@ -447,6 +472,8 @@
     } else if (junction.type === NODE_TYPES.ROTATE_BLOCK) {
       const idx = DIRECTIONS.indexOf(junction.dir);
       junction.dir = DIRECTIONS[(idx + 1) % DIRECTIONS.length];
+    } else if (junction.type === NODE_TYPES.MIRROR) {
+      junction.angleDeg = junction.angleDeg === 45 ? 135 : 45;
     } else {
       junction.state =
         junction.state === JUNCTION_STATES.NORMAL
@@ -872,8 +899,9 @@
     });
     document.getElementById("btn-gameover-menu").addEventListener("click", () => setState(GAME_STATES.MENU));
     document.getElementById("btn-next-level").addEventListener("click", () => {
-      if (gameState.unlockedLevelIndex >= 1) {
-        showLevelTutorial(1);
+      const nextIdx = gameState.currentLevelIndex + 1;
+      if (nextIdx < LEVELS.length && gameState.unlockedLevelIndex >= nextIdx) {
+        showLevelTutorial(nextIdx);
       }
     });
     document.getElementById("btn-win-levels").addEventListener("click", () => setState(GAME_STATES.LEVEL_SELECT));
@@ -1010,16 +1038,16 @@
         }
       }
 
-      if (idx === 0) {
-        gameState.unlockedLevelIndex = Math.max(gameState.unlockedLevelIndex, 1);
+      if (idx < LEVELS.length - 1) {
+        gameState.unlockedLevelIndex = Math.max(gameState.unlockedLevelIndex, idx + 1);
         gameState.progress.unlockedLevelIndex = gameState.unlockedLevelIndex;
         renderLevelSelect();
-        if (winTitleEl) winTitleEl.textContent = "LEVEL 1 COMPLETE";
-        if (winMessageEl) winMessageEl.textContent = `${LEVELS[0].title} — Both output chutes are at 100%!`;
+        if (winTitleEl) winTitleEl.textContent = `LEVEL ${idx + 1} COMPLETE`;
+        if (winMessageEl) winMessageEl.textContent = `${LEVELS[idx].title} — Both output chutes are at 100%!`;
         if (nextLevelBtn) nextLevelBtn.style.display = "inline-block";
       } else {
-        if (winTitleEl) winTitleEl.textContent = "LEVEL 2 COMPLETE";
-        if (winMessageEl) winMessageEl.textContent = `${LEVELS[1].title} — Both output chutes are at 100%!`;
+        if (winTitleEl) winTitleEl.textContent = `LEVEL ${idx + 1} COMPLETE`;
+        if (winMessageEl) winMessageEl.textContent = `${LEVELS[idx].title} — Both output chutes are at 100%!`;
         if (nextLevelBtn) nextLevelBtn.style.display = "none";
       }
 

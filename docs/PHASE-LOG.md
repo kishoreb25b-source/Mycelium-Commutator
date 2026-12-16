@@ -268,3 +268,13 @@
 - Implemented Level 2 (`LEVEL 2 – BLOCK MOVEMENT`) using `NODE_TYPES.SLIDE_BLOCK` (`sb1`, `sb2`) across 3 vertical slots (`c4`, empty middle slot, `c6`) in `js/main.js`.
 - Added `updateBlockedConnections(network)` to set `conn.blocked` dynamically based on `SLIDE_BLOCK` positions before `updateCurrentRouting()`.
 - Added slot-track, empty-slot, blocked-path, and movable-block rendering in `js/renderer.js`.
+
+## Phase 29 – Level 3: Reflection Chamber
+
+**Status:** Complete
+
+### Summary
+- Implemented Level 3 (`LEVEL 3 – REFLECTION CHAMBER`) using `NODE_TYPES.MIRROR` (`m1`, `m2`, `m3`) with `45°` and `135°` orientations in `js/main.js`.
+- Updated `updateCurrentRouting()` to route energy along `c.angleDeg === current.angleDeg` for `MIRROR` nodes, preserving `spore2` hazard and dual-chute (`CHUTE A` / `CHUTE B`) completion.
+- Updated `NEXT LEVEL` and `WIN` progression to support all `LEVELS` dynamically.
+- Added `mirror` rendering with reflective bar orientation and hover/flip feedback in `js/renderer.js`.
