@@ -241,3 +241,21 @@
 - Completed final code review of `index.html`, `css/styles.css`, `js/main.js`, `js/renderer.js`, and `js/audio.js`.
 - Updated `README.md` with full gameplay objective, controls, level descriptions, scoring rules, and local setup instructions.
 - Confirmed zero external dependencies and clean separation of state, rendering, and audio.
+
+## Puzzle Upgrade – Phase 2: Puzzle Foundation
+
+**Status:** Complete
+
+### Summary
+- Extended `NODE_TYPES` in `js/main.js` with `ROTATE_BLOCK`, `SLIDE_BLOCK`, `MIRROR`, and `TIMED_GATE`.
+- Expanded `LEVELS` to 5 puzzle levels (`Direction Shift`, `Block Movement`, `Reflection Chamber`, `Timing Challenge`, `Master Commutator`).
+- Added `conn.blocked` support in `updateCurrentRouting()`.
+
+## Phase 27 – Level 1: Direction Shift
+
+**Status:** Complete
+
+### Summary
+- Implemented Level 1 (`LEVEL 1 – DIRECTION SHIFT`) using `NODE_TYPES.ROTATE_BLOCK` (`rb1`, `rb2`) with 4-way clockwise rotation (`UP`, `RIGHT`, `DOWN`, `LEFT`) in `js/main.js`.
+- Updated `updateCurrentRouting()` to route energy along `c.dir === current.dir` for `ROTATE_BLOCK` nodes, preserving `spore1` and `spore2` hazards and dual-chute (`CHUTE A` / `CHUTE B`) completion.
+- Added `rotate_block` rendering with directional arrows and hover/flip feedback in `js/renderer.js`.

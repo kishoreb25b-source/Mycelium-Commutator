@@ -11,15 +11,33 @@
   const LEVELS = [
     {
       id: 1,
-      title: "LEVEL 1 – SPORE CAVERN",
-      description: "Learn junction flipping and dual-chute routing.",
+      title: "LEVEL 1 – DIRECTION SHIFT",
+      description: "Rotate directional blocks to connect paths.",
       timeLimit: 60
     },
     {
       id: 2,
-      title: "LEVEL 2 – FUNGAL CROSSROADS",
-      description: "Navigate 5 junctions and 3 spore dead ends.",
+      title: "LEVEL 2 – BLOCK MOVEMENT",
+      description: "Move blocks to clear blocked paths.",
       timeLimit: 75
+    },
+    {
+      id: 3,
+      title: "LEVEL 3 – REFLECTION CHAMBER",
+      description: "Rotate mirrors to redirect energy.",
+      timeLimit: 80
+    },
+    {
+      id: 4,
+      title: "LEVEL 4 – TIMING CHALLENGE",
+      description: "Activate switches at the correct time.",
+      timeLimit: 85
+    },
+    {
+      id: 5,
+      title: "LEVEL 5 – MASTER COMMUTATOR",
+      description: "Combine all puzzle mechanics to fill both chutes.",
+      timeLimit: 100
     }
   ];
 
@@ -73,13 +91,19 @@
     START: "start",
     JUNCTION: "junction",
     EXIT: "exit",
-    SPORE: "spore"
+    SPORE: "spore",
+    ROTATE_BLOCK: "rotate_block",
+    SLIDE_BLOCK: "slide_block",
+    MIRROR: "mirror",
+    TIMED_GATE: "timed_gate"
   });
 
   const JUNCTION_STATES = Object.freeze({
     NORMAL: "normal",
     FLIPPED: "flipped"
   });
+
+  const DIRECTIONS = Object.freeze(["UP", "RIGHT", "DOWN", "LEFT"]);
 
   function createHyphaeNetwork(levelIndex = 0) {
     if (levelIndex === 1) {
@@ -116,22 +140,20 @@
     return {
       nodes: [
         { id: "start", x: 180, y: 270, type: NODE_TYPES.START, energized: true },
-        { id: "j1", x: 380, y: 270, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
-        { id: "j2", x: 580, y: 195, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
-        { id: "j3", x: 580, y: 345, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
-        { id: "exitA", x: 780, y: 195, type: NODE_TYPES.EXIT, label: "CHUTE A", color: "#2de2e6", energized: false, supply: 0, targetSupply: 100 },
-        { id: "exitB", x: 780, y: 345, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 },
-        { id: "spore1", x: 580, y: 115, type: NODE_TYPES.SPORE, energized: false, phase: 0.4 },
-        { id: "spore2", x: 580, y: 425, type: NODE_TYPES.SPORE, energized: false, phase: 1.9 }
+        { id: "rb1", x: 340, y: 270, type: NODE_TYPES.ROTATE_BLOCK, dir: "UP", initialDir: "UP", flipPulse: 0, energized: false },
+        { id: "rb2", x: 520, y: 270, type: NODE_TYPES.ROTATE_BLOCK, dir: "DOWN", initialDir: "DOWN", flipPulse: 0, energized: false },
+        { id: "exitA", x: 760, y: 185, type: NODE_TYPES.EXIT, label: "CHUTE A", color: "#2de2e6", energized: false, supply: 0, targetSupply: 100 },
+        { id: "exitB", x: 760, y: 355, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 },
+        { id: "spore1", x: 340, y: 130, type: NODE_TYPES.SPORE, energized: false, phase: 0.4 },
+        { id: "spore2", x: 520, y: 415, type: NODE_TYPES.SPORE, energized: false, phase: 1.9 }
       ],
       connections: [
-        { id: "c1", from: "start", to: "j1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
-        { id: "c2", from: "j1", to: "j2", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
-        { id: "c3", from: "j1", to: "j3", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
-        { id: "c4", from: "j2", to: "exitA", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false },
-        { id: "c5", from: "j3", to: "exitB", color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false },
-        { id: "c6", from: "j2", to: "spore1", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true },
-        { id: "c7", from: "j3", to: "spore2", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true }
+        { id: "c1", from: "start", to: "rb1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+        { id: "c2", from: "rb1", to: "rb2", dir: "RIGHT", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+        { id: "c3", from: "rb1", to: "spore1", dir: "UP", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true },
+        { id: "c4", from: "rb2", to: "exitA", dir: "UP", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false },
+        { id: "c5", from: "rb2", to: "exitB", dir: "DOWN", color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false },
+        { id: "c6", from: "rb2", to: "spore2", dir: "LEFT", color: "rgba(168, 85, 247, 0.35)", glow: "#d946ef", width: 4, active: false, isHazard: true }
       ]
     };
   }
@@ -156,6 +178,8 @@
       let chosen = [];
       if (current.type === NODE_TYPES.START) {
         chosen = outgoing;
+      } else if (current.type === NODE_TYPES.ROTATE_BLOCK) {
+        chosen = outgoing.filter((c) => c.dir === current.dir);
       } else if (current.type === NODE_TYPES.JUNCTION) {
         if (outgoing.length >= 2) {
           chosen = [current.state === JUNCTION_STATES.FLIPPED ? outgoing[1] : outgoing[0]];
@@ -165,6 +189,7 @@
       }
 
       for (const conn of chosen) {
+        if (conn.blocked) continue;
         conn.active = true;
         const target = nodeById.get(conn.to);
         if (target && !visited.has(target.id)) {
@@ -189,7 +214,9 @@
   }
 
   function getJunctionNodes(network) {
-    return network.nodes.filter((node) => node.type === NODE_TYPES.JUNCTION);
+    return network.nodes.filter(
+      (node) => node.type === NODE_TYPES.JUNCTION || node.type === NODE_TYPES.ROTATE_BLOCK
+    );
   }
 
   function createDefaultProgress() {
@@ -381,10 +408,15 @@
     const junction = junctions[index];
     if (!junction) return;
 
-    junction.state =
-      junction.state === JUNCTION_STATES.NORMAL
-        ? JUNCTION_STATES.FLIPPED
-        : JUNCTION_STATES.NORMAL;
+    if (junction.type === NODE_TYPES.ROTATE_BLOCK) {
+      const idx = DIRECTIONS.indexOf(junction.dir);
+      junction.dir = DIRECTIONS[(idx + 1) % DIRECTIONS.length];
+    } else {
+      junction.state =
+        junction.state === JUNCTION_STATES.NORMAL
+          ? JUNCTION_STATES.FLIPPED
+          : JUNCTION_STATES.NORMAL;
+    }
     junction.flipPulse = 1;
     gameState.bgThemeIndex = (gameState.bgThemeIndex + 1) % 4;
     AudioManager.playEffect("flip");
@@ -548,7 +580,11 @@
     }
     const junctions = getJunctionNodes(gameState.network);
     for (const junction of junctions) {
-      junction.state = JUNCTION_STATES.NORMAL;
+      if (junction.type === NODE_TYPES.ROTATE_BLOCK) {
+        junction.dir = junction.initialDir || "RIGHT";
+      } else {
+        junction.state = JUNCTION_STATES.NORMAL;
+      }
       junction.flipPulse = 0;
     }
     for (const node of gameState.network.nodes) {

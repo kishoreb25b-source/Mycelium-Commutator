@@ -326,6 +326,60 @@ const Renderer = {
         ctx.restore();
 
         junctionIndex++;
+      } else if (node.type === "rotate_block") {
+        const isHovered = junctionIndex === state.hoveredJunctionIndex;
+        const dirAngles = { UP: -Math.PI / 2, RIGHT: 0, DOWN: Math.PI / 2, LEFT: Math.PI };
+        const angle = dirAngles[node.dir] || 0;
+
+        if (node.flipPulse > 0) {
+          ctx.save();
+          ctx.strokeStyle = "#2de2e6";
+          ctx.globalAlpha = node.flipPulse * 0.85;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 16 + (1 - node.flipPulse) * 16, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (isHovered) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(45, 226, 230, 0.7)";
+          ctx.shadowColor = "#2de2e6";
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 2;
+          this.roundedRect(ctx, node.x - 18, node.y - 18, 36, 36, 8);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = node.energized ? "#155e75" : "#0a2422";
+        ctx.strokeStyle = node.energized ? "#2de2e6" : "#a855f7";
+        ctx.lineWidth = 3;
+        this.roundedRect(ctx, node.x - 14, node.y - 14, 28, 28, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Directional arrow
+        ctx.save();
+        ctx.translate(node.x, node.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = "#e6fffb";
+        ctx.fillStyle = "#e6fffb";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-7, 0);
+        ctx.lineTo(7, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(9, 0);
+        ctx.lineTo(3, -4);
+        ctx.lineTo(3, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        junctionIndex++;
       } else if (node.type === "start") {
         ctx.fillStyle = "#14b8a6";
         ctx.shadowColor = "#14b8a6";
