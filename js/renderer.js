@@ -498,6 +498,39 @@ const Renderer = {
         ctx.restore();
 
         junctionIndex++;
+      } else if (node.type === "timed_gate") {
+        const isHovered = junctionIndex === state.hoveredJunctionIndex;
+        const halfPeriod = (node.gatePeriod || 4) * 0.5;
+        const phaseProgress = 1 - ((node.gateTimer || 0) % halfPeriod) / halfPeriod;
+
+        if (isHovered) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(45, 226, 230, 0.7)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 19, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = node.isOpen ? "#0d3533" : "#3b0a14";
+        ctx.strokeStyle = node.isOpen ? "#2de2e6" : "#ef4444";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Countdown arc
+        ctx.save();
+        ctx.strokeStyle = node.isOpen ? "#e6fffb" : "#fca5a5";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 17, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * phaseProgress);
+        ctx.stroke();
+        ctx.restore();
+
+        junctionIndex++;
       } else if (node.type === "start") {
         ctx.fillStyle = "#14b8a6";
         ctx.shadowColor = "#14b8a6";

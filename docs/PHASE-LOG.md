@@ -278,3 +278,12 @@
 - Updated `updateCurrentRouting()` to route energy along `c.angleDeg === current.angleDeg` for `MIRROR` nodes, preserving `spore2` hazard and dual-chute (`CHUTE A` / `CHUTE B`) completion.
 - Updated `NEXT LEVEL` and `WIN` progression to support all `LEVELS` dynamically.
 - Added `mirror` rendering with reflective bar orientation and hover/flip feedback in `js/renderer.js`.
+
+## Phase 30 – Level 4: Timing Challenge
+
+**Status:** Complete
+
+### Summary
+- Implemented Level 4 (`LEVEL 4 – TIMING CHALLENGE`) using `NODE_TYPES.TIMED_GATE` (`tg1`, `tg2`) with deterministic `4.0s` cycles (`2.0s` `OPEN`, `2.0s` `CLOSED`, offset by `2.0s`) in `js/main.js`.
+- Added `updateTimedGates(network, dt)` to update gate states and immediately refresh `updateCurrentRouting()`, while clicking/`SPACE` on a gate resets its `OPEN` window.
+- Added `timed_gate` rendering with `OPEN`/`CLOSED` colors and a circular countdown arc in `js/renderer.js`.

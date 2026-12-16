@@ -106,6 +106,28 @@
   const DIRECTIONS = Object.freeze(["UP", "RIGHT", "DOWN", "LEFT"]);
 
   function createHyphaeNetwork(levelIndex = 0) {
+    if (levelIndex === 3) {
+      return {
+        nodes: [
+          { id: "start", x: 160, y: 270, type: NODE_TYPES.START, energized: true },
+          { id: "j1", x: 320, y: 270, type: NODE_TYPES.JUNCTION, state: JUNCTION_STATES.NORMAL, flipPulse: 0, energized: false },
+          { id: "tg1", x: 520, y: 185, type: NODE_TYPES.TIMED_GATE, isOpen: false, gatePeriod: 4.0, gateTimer: 2.0, initialGateTimer: 2.0, flipPulse: 0, energized: false },
+          { id: "tg2", x: 520, y: 355, type: NODE_TYPES.TIMED_GATE, isOpen: true, gatePeriod: 4.0, gateTimer: 0.0, initialGateTimer: 0.0, flipPulse: 0, energized: false },
+          { id: "exitA", x: 760, y: 185, type: NODE_TYPES.EXIT, label: "CHUTE A", color: "#2de2e6", energized: false, supply: 0, targetSupply: 100 },
+          { id: "exitB", x: 760, y: 355, type: NODE_TYPES.EXIT, label: "CHUTE B", color: "#a855f7", energized: false, supply: 0, targetSupply: 100 },
+          { id: "spore1", x: 520, y: 105, type: NODE_TYPES.SPORE, energized: false, phase: 0.5 },
+          { id: "spore2", x: 520, y: 435, type: NODE_TYPES.SPORE, energized: false, phase: 1.8 }
+        ],
+        connections: [
+          { id: "c1", from: "start", to: "j1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c2", from: "j1", to: "tg1", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c3", from: "j1", to: "tg2", color: "rgba(20, 184, 166, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c4", from: "tg1", to: "exitA", color: "rgba(45, 226, 230, 0.65)", glow: "#2de2e6", width: 6, active: false },
+          { id: "c5", from: "tg2", to: "exitB", color: "rgba(168, 85, 247, 0.65)", glow: "#a855f7", width: 6, active: false }
+        ]
+      };
+    }
+
     if (levelIndex === 2) {
       return {
         nodes: [
@@ -220,6 +242,8 @@
         chosen = outgoing.filter((c) => c.dir === current.dir);
       } else if (current.type === NODE_TYPES.MIRROR) {
         chosen = outgoing.filter((c) => c.angleDeg === current.angleDeg);
+      } else if (current.type === NODE_TYPES.TIMED_GATE) {
+        chosen = current.isOpen ? outgoing : [];
       } else if (current.type === NODE_TYPES.JUNCTION) {
         if (outgoing.length >= 2) {
           chosen = [current.state === JUNCTION_STATES.FLIPPED ? outgoing[1] : outgoing[0]];
@@ -259,7 +283,8 @@
         node.type === NODE_TYPES.JUNCTION ||
         node.type === NODE_TYPES.ROTATE_BLOCK ||
         node.type === NODE_TYPES.SLIDE_BLOCK ||
-        node.type === NODE_TYPES.MIRROR
+        node.type === NODE_TYPES.MIRROR ||
+        node.type === NODE_TYPES.TIMED_GATE
     );
   }
 
@@ -474,6 +499,9 @@
       junction.dir = DIRECTIONS[(idx + 1) % DIRECTIONS.length];
     } else if (junction.type === NODE_TYPES.MIRROR) {
       junction.angleDeg = junction.angleDeg === 45 ? 135 : 45;
+    } else if (junction.type === NODE_TYPES.TIMED_GATE) {
+      junction.gateTimer = 0;
+      junction.isOpen = true;
     } else {
       junction.state =
         junction.state === JUNCTION_STATES.NORMAL
@@ -985,6 +1013,23 @@
     return "GOOD";
   }
 
+  function updateTimedGates(network, dt) {
+    let changed = false;
+    for (const node of network.nodes) {
+      if (node.type === NODE_TYPES.TIMED_GATE) {
+        node.gateTimer = (node.gateTimer + dt) % node.gatePeriod;
+        const nextOpen = node.gateTimer < node.gatePeriod * 0.5;
+        if (nextOpen !== node.isOpen) {
+          node.isOpen = nextOpen;
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      updateCurrentRouting(network);
+    }
+  }
+
   function updateOutputSupply(network, dt) {
     if (gameState.currentState !== GAME_STATES.GAME) return;
 
@@ -1113,6 +1158,7 @@
       }
 
       updateCurrentParticles(dt);
+      updateTimedGates(gameState.network, dt);
       updateOutputSupply(gameState.network, dt);
 
       if (gameState.autoPlay) {
