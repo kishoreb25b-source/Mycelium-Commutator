@@ -45,6 +45,13 @@ export class Player {
       return false;
     }
 
+    if (grid.getBlockAt(nextCol, nextRow) && !grid.tryPushBlock(nextCol, nextRow, dCol, dRow)) {
+      this.scaleX = 0.85;
+      this.scaleY = 1.15;
+      this.moveCooldown = 0.1;
+      return false;
+    }
+
     this.col = nextCol;
     this.row = nextRow;
     const pos = grid.gridToWorld(this.col, this.row);
@@ -67,12 +74,14 @@ export class Player {
     else if (keys.has("KeyS") || keys.has("ArrowDown")) dRow = 1;
     else dCol = this.facing;
 
-    // Dash up to 2 tiles if walkable
+    // Dash up to 2 tiles if walkable and not blocked
     let moved = false;
     for (let i = 0; i < 2; i++) {
-      if (grid.isWalkable(this.col + dCol, this.row + dRow)) {
-        this.col += dCol;
-        this.row += dRow;
+      const nextCol = this.col + dCol;
+      const nextRow = this.row + dRow;
+      if (grid.isWalkable(nextCol, nextRow) && !grid.getBlockAt(nextCol, nextRow)) {
+        this.col = nextCol;
+        this.row = nextRow;
         moved = true;
       } else {
         break;

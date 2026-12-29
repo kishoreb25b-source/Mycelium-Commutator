@@ -8,10 +8,43 @@ export const TILES = {
 };
 
 export class Grid {
-  constructor(layout) {
+  constructor(layout, blocks = []) {
     this.layout = layout.map((row) => [...row]);
     this.rows = this.layout.length;
     this.cols = this.layout[0]?.length || 0;
+    this.blocks = blocks.map((b) => ({
+      col: b.col,
+      row: b.row,
+      x: b.col * TILE_SIZE + TILE_SIZE / 2,
+      y: b.row * TILE_SIZE + TILE_SIZE / 2,
+    }));
+  }
+
+  getBlockAt(col, row) {
+    return this.blocks.find((b) => b.col === col && b.row === row) || null;
+  }
+
+  tryPushBlock(col, row, dCol, dRow) {
+    const block = this.getBlockAt(col, row);
+    if (!block) return false;
+
+    const targetCol = col + dCol;
+    const targetRow = row + dRow;
+    if (!this.isWalkable(targetCol, targetRow) || this.getBlockAt(targetCol, targetRow)) {
+      return false;
+    }
+
+    block.col = targetCol;
+    block.row = targetRow;
+    return true;
+  }
+
+  update(dt) {
+    for (const b of this.blocks) {
+      const target = this.gridToWorld(b.col, b.row);
+      b.x += (target.x - b.x) * Math.min(1, dt * 14);
+      b.y += (target.y - b.y) * Math.min(1, dt * 14);
+    }
   }
 
   inBounds(col, row) {
@@ -60,6 +93,20 @@ export class Grid {
           }
         }
       }
+    }
+
+    // Render movable puzzle blocks
+    for (const b of this.blocks) {
+      const size = TILE_SIZE - 10;
+      ctx.save();
+      ctx.fillStyle = "#2b2248";
+      ctx.strokeStyle = "#9d4edd";
+      ctx.lineWidth = 2;
+      ctx.shadowColor = "#9d4edd";
+      ctx.shadowBlur = 8;
+      ctx.fillRect(b.x - size / 2, b.y - size / 2, size, size);
+      ctx.strokeRect(b.x - size / 2, b.y - size / 2, size, size);
+      ctx.restore();
     }
   }
 }
