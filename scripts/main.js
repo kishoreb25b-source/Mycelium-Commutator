@@ -150,11 +150,15 @@ window.addEventListener("keydown", (e) => {
   if (isPaused) return;
 
   keys.add(e.code);
+  if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyJ") {
+    player.dash(keys);
+  }
   if (e.code === "KeyE" || e.code === "KeyK") {
     network.interactNearest(player.x, player.y);
   }
   if (e.code === "KeyQ" || e.code === "KeyL") {
     if (player.consumeCharge(15)) {
+      player.triggerPulseEffect();
       network.emitPulse(player.x, player.y);
     }
   }
