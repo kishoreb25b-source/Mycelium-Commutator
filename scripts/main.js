@@ -152,9 +152,6 @@ function undoLastAction() {
   });
 
   network.recomputeNetwork();
-  snap.blooms.forEach((b, i) => {
-    if (network.blooms[i] && b.powered) network.blooms[i].powered = true;
-  });
   grid.updateGates(network);
   updateHUD();
 }
@@ -237,16 +234,6 @@ function render(ctx, targetCanvas) {
   grid.render(ctx);
   network.render(ctx);
   player.render(ctx);
-}
-
-function gameLoop(timestamp) {
-  const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
-  lastTime = timestamp;
-
-  update(dt);
-  render();
-
-  requestAnimationFrame(gameLoop);
 }
 
 startForm.addEventListener("submit", (e) => {
