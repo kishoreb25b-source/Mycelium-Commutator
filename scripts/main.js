@@ -29,6 +29,15 @@ let network = null;
 let lastTime = 0;
 let isPaused = true;
 
+// Subtle drifting bioluminescent spores for gloomy subterranean atmosphere
+const ambientSpores = Array.from({ length: 28 }, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  r: 1 + Math.random() * 2,
+  vy: -8 - Math.random() * 14,
+  alpha: 0.15 + Math.random() * 0.35,
+}));
+
 function setPlayerName(name) {
   const trimmed = name.trim() || "Kip";
   playerName = trimmed;
@@ -58,14 +67,40 @@ function toggleMenu(show) {
 }
 
 function update(dt) {
+  for (const s of ambientSpores) {
+    s.y += s.vy * dt;
+    if (s.y < -5) {
+      s.y = canvas.height + 5;
+      s.x = Math.random() * canvas.width;
+    }
+  }
   if (isPaused || !player || !network) return;
   player.update(dt, keys, canvas.width, canvas.height);
   network.update(dt);
   updateHUD();
 }
 
+function renderBackground() {
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, "#05030a");
+  grad.addColorStop(1, "#0d091a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Subtle subterranean floor
+  ctx.fillStyle = "#120d22";
+  ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+
+  for (const s of ambientSpores) {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0, 245, 212, ${s.alpha})`;
+    ctx.fill();
+  }
+}
+
 function render() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  renderBackground();
   if (!player || !network) return;
   network.render(ctx);
   player.render(ctx);
