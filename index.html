@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mycelium Commutator</title>
   <link rel="stylesheet" href="styles/main.css" />
 </head>
+
 <body>
   <div id="game-container">
     <header id="hud">
@@ -36,14 +38,8 @@
           <p class="panel-subtitle">Reawaken the subterranean network</p>
           <form id="start-form">
             <label for="player-name-input">Enter your Spore Name</label>
-            <input
-              id="player-name-input"
-              type="text"
-              maxlength="20"
-              placeholder="Kip"
-              autocomplete="off"
-              required
-            />
+            <input id="player-name-input" type="text" maxlength="20" placeholder="Enter your Name.." autocomplete="off"
+              required />
             <button type="submit" class="btn btn-primary">Enter the Network</button>
           </form>
         </div>
@@ -74,4 +70,5 @@
 
   <script type="module" src="scripts/main.js"></script>
 </body>
+
 </html>

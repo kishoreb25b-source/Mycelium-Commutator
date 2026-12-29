@@ -1,9 +1,9 @@
+import { GameEngine } from "./engine.js";
 import { Player } from "./player.js";
 import { CommutatorNetwork } from "./commutator.js";
 import { LEVELS } from "./levels.js";
 
 const canvas = document.getElementById("game-canvas");
-const ctx = canvas.getContext("2d");
 
 const playerNameDisplayEl = document.getElementById("player-name-display");
 const levelTitleEl = document.getElementById("level-title");
@@ -26,7 +26,6 @@ let playerName = "Kip";
 let currentLevelIndex = 0;
 let player = null;
 let network = null;
-let lastTime = 0;
 let isPaused = true;
 
 // Subtle drifting bioluminescent spores for gloomy subterranean atmosphere
@@ -80,16 +79,16 @@ function update(dt) {
   updateHUD();
 }
 
-function renderBackground() {
-  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+function renderBackground(ctx, targetCanvas) {
+  const grad = ctx.createLinearGradient(0, 0, 0, targetCanvas.height);
   grad.addColorStop(0, "#05030a");
   grad.addColorStop(1, "#0d091a");
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
 
   // Subtle subterranean floor
   ctx.fillStyle = "#120d22";
-  ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+  ctx.fillRect(0, targetCanvas.height - 40, targetCanvas.width, 40);
 
   for (const s of ambientSpores) {
     ctx.beginPath();
@@ -99,8 +98,8 @@ function renderBackground() {
   }
 }
 
-function render() {
-  renderBackground();
+function render(ctx, targetCanvas) {
+  renderBackground(ctx, targetCanvas);
   if (!player || !network) return;
   network.render(ctx);
   player.render(ctx);
@@ -166,7 +165,8 @@ window.addEventListener("keyup", (e) => {
 });
 
 loadLevel(currentLevelIndex);
-requestAnimationFrame((ts) => {
-  lastTime = ts;
-  requestAnimationFrame(gameLoop);
+const engine = new GameEngine(canvas, {
+  onUpdate: update,
+  onRender: render,
 });
+engine.start();
