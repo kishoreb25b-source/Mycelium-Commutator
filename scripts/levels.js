@@ -24,10 +24,16 @@ export const LEVELS = [
     name: "The Whispering Humus",
     spawnCell: { col: 1, row: 9 },
     grid: DEFAULT_GRID,
-    nodes: [{ id: "n1", type: "binary", col: 9, row: 3, x: 9 * 48 + 24, y: 3 * 48 + 24, active: false }],
+    sources: [{ id: "src1", x: 1 * 48 + 24, y: 9 * 48 + 24 }],
+    nodes: [
+      { id: "n1", type: "binary", x: 6 * 48 + 24, y: 7 * 48 + 24, active: false },
+      { id: "n2", type: "binary", x: 9 * 48 + 24, y: 3 * 48 + 24, active: false },
+    ],
     strands: [
-      { x1: 72, y1: 456, x2: 456, y2: 168, powered: true },
-      { x1: 456, y1: 168, x2: 840, y2: 168, powered: false },
+      { from: "src1", to: "n1" },
+      { from: "n1", to: "b2" },
+      { from: "n1", to: "n2" },
+      { from: "n2", to: "b1" },
     ],
     blooms: [
       { id: "b1", x: 17 * 48 + 24, y: 3 * 48 + 24 },
