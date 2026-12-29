@@ -98,7 +98,7 @@ export class Grid {
           ctx.lineWidth = 1;
           ctx.strokeRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
         } else {
-          ctx.fillStyle = "#080612";
+          ctx.fillStyle = "rgba(8, 6, 18, 0.55)";
           ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
           ctx.strokeStyle = "rgba(42, 34, 64, 0.35)";
           ctx.lineWidth = 1;
@@ -131,17 +131,33 @@ export class Grid {
       ctx.restore();
     }
 
-    // Render movable puzzle blocks
+    // Render animated moss & fungal puzzle blocks
+    const pulse = Math.sin(performance.now() * 0.004) * 1.5;
     for (const b of this.blocks) {
       const size = TILE_SIZE - 10;
+      const bx = b.x - size / 2;
+      const by = b.y - size / 2;
       ctx.save();
-      ctx.fillStyle = "#2b2248";
-      ctx.strokeStyle = "#9d4edd";
+      // Mossy stone base
+      ctx.fillStyle = "#182622";
+      ctx.strokeStyle = "#2d6a4f";
       ctx.lineWidth = 2;
-      ctx.shadowColor = "#9d4edd";
+      ctx.fillRect(bx, by, size, size);
+      ctx.strokeRect(bx, by, size, size);
+
+      // Glowing moss top
+      ctx.fillStyle = "#00f5d4";
+      ctx.shadowColor = "#00f5d4";
       ctx.shadowBlur = 8;
-      ctx.fillRect(b.x - size / 2, b.y - size / 2, size, size);
-      ctx.strokeRect(b.x - size / 2, b.y - size / 2, size, size);
+      ctx.fillRect(bx + 2, by + 2, size - 4, 5);
+
+      // Animated fungal cap on top of block
+      ctx.beginPath();
+      ctx.arc(b.x, by - 2 + pulse * 0.4, 6, Math.PI, 0);
+      ctx.fillStyle = "#9d4edd";
+      ctx.shadowColor = "#9d4edd";
+      ctx.shadowBlur = 10;
+      ctx.fill();
       ctx.restore();
     }
   }

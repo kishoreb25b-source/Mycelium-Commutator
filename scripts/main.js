@@ -1,4 +1,5 @@
 import { GameEngine } from "./engine.js";
+import { SoundManager } from "./audio.js";
 import { Grid } from "./grid.js";
 import { Player } from "./player.js";
 import { CommutatorNetwork } from "./commutator.js";
@@ -37,6 +38,7 @@ const replayLevelBtn = document.getElementById("replay-level-btn");
 
 const keys = new Set();
 const puzzleValidator = new PuzzleValidator();
+const sound = new SoundManager();
 const historyStack = [];
 let playerName = "Kip";
 let currentLevelIndex = 0;
@@ -166,6 +168,7 @@ function toggleMenu(show) {
 function handlePuzzleCompletion() {
   levelCompleted = true;
   isPaused = true;
+  sound.playSfx("complete");
   const hasNext = currentLevelIndex + 1 < LEVELS.length;
   completeTitle.textContent = hasNext ? "Network Synchronized!" : "Grand Commutator Restored!";
   completeSubtitle.textContent = hasNext
@@ -202,6 +205,20 @@ function renderBackground(ctx, targetCanvas) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
 
+  // Moving subterranean forest/root silhouettes
+  const sway = Math.sin(performance.now() * 0.0008) * 12;
+  ctx.fillStyle = "rgba(18, 12, 34, 0.7)";
+  for (let i = 0; i < 6; i++) {
+    const rx = i * 180 + sway * (i % 2 === 0 ? 1 : -1);
+    ctx.beginPath();
+    ctx.moveTo(rx, 0);
+    ctx.quadraticCurveTo(rx + 40, targetCanvas.height * 0.5, rx + 10, targetCanvas.height);
+    ctx.lineTo(rx + 55, targetCanvas.height);
+    ctx.quadraticCurveTo(rx + 75, targetCanvas.height * 0.5, rx + 45, 0);
+    ctx.closePath();
+    ctx.fill();
+  }
+
   // Subtle subterranean floor
   ctx.fillStyle = "#120d22";
   ctx.fillRect(0, targetCanvas.height - 40, targetCanvas.width, 40);
@@ -236,6 +253,7 @@ startForm.addEventListener("submit", (e) => {
   e.preventDefault();
   setPlayerName(playerNameInput.value);
   startPanel.classList.add("hidden");
+  sound.startMusic();
   toggleMenu(true);
 });
 
@@ -265,6 +283,7 @@ levelBackBtn.addEventListener("click", () => {
 
 soundToggleBtn.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
+  sound.setEnabled(soundEnabled);
   soundToggleBtn.textContent = `Sound: ${soundEnabled ? "On" : "Off"}`;
 });
 
@@ -304,11 +323,11 @@ window.addEventListener("keydown", (e) => {
   keys.add(e.code);
   if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyJ") {
     saveSnapshot();
-    player.dash(keys, grid);
+    if (player.dash(keys, grid)) sound.playSfx("dash");
   }
   if (e.code === "KeyE" || e.code === "KeyK") {
     saveSnapshot();
-    network.interactNearest(player.x, player.y);
+    if (network.interactNearest(player.x, player.y)) sound.playSfx("switch");
   }
   if (e.code === "KeyQ" || e.code === "KeyL") {
     if (player.consumeCharge(15)) {
