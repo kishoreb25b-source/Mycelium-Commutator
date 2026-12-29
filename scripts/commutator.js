@@ -7,6 +7,10 @@ export class CommutatorNetwork {
       rotation: n.rotation || 0,
       ports: n.ports || [0, 1, 2, 3],
     }));
+    this.reflectors = (level.reflectors || []).map((r) => ({
+      ...r,
+      angle: r.angle || 0, // 0: '/', 1: '\'
+    }));
     this.blooms = (level.blooms || []).map((b) => ({ ...b, powered: false }));
     this.strands = (level.strands || []).map((s) => ({ ...s, powered: false }));
     this.pulseTime = 0;
@@ -18,6 +22,7 @@ export class CommutatorNetwork {
     return (
       this.sources.find((s) => s.id === id) ||
       this.nodes.find((n) => n.id === id) ||
+      this.reflectors.find((r) => r.id === id) ||
       this.blooms.find((b) => b.id === id)
     );
   }
@@ -36,17 +41,28 @@ export class CommutatorNetwork {
     return node.ports.some((p) => (p + node.rotation) % 4 === dir);
   }
 
+  reflectDirection(inDir, angle) {
+    // inDir: direction signal is coming FROM relative to reflector (0:R, 1:D, 2:L, 3:U)
+    if (angle === 0) {
+      // '/' mirror: R<->U (0<->3), D<->L (1<->2)
+      return [3, 2, 1, 0][inDir];
+    }
+    // '\' mirror: R<->D (0<->1), U<->L (3<->2)
+    return [1, 0, 3, 2][inDir];
+  }
+
   recomputeNetwork() {
     for (const s of this.strands) s.powered = false;
     for (const b of this.blooms) b.powered = false;
 
-    const visited = new Set(this.sources.map((s) => s.id));
-    const queue = [...visited];
+    const visited = new Set(this.sources.map((s) => `${s.id}:-1`));
+    const queue = this.sources.map((s) => ({ id: s.id, fromDir: -1 }));
 
     while (queue.length > 0) {
-      const currentId = queue.shift();
+      const { id: currentId, fromDir } = queue.shift();
       const currentEp = this.getEndpoint(currentId);
       const currentNode = this.nodes.find((n) => n.id === currentId);
+      const currentReflector = this.reflectors.find((r) => r.id === currentId);
 
       // Binary nodes block all flow when inactive
       if (currentNode && currentNode.type !== "rotary" && !currentNode.active) continue;
@@ -60,16 +76,22 @@ export class CommutatorNetwork {
         const nextEp = this.getEndpoint(nextId);
         if (!currentEp || !nextEp) continue;
 
+        const outDir = this.getDirection(currentEp, nextEp);
+
         // Validate outgoing port if current is a rotary node
         if (currentNode && currentNode.type === "rotary") {
-          const outDir = this.getDirection(currentEp, nextEp);
           if (!this.nodeHasPort(currentNode, outDir)) continue;
         }
 
+        // Validate reflection if current is a reflector
+        if (currentReflector && fromDir !== -1) {
+          if (outDir !== this.reflectDirection(fromDir, currentReflector.angle)) continue;
+        }
+
         // Validate incoming port if next is a rotary node
+        const inDir = this.getDirection(nextEp, currentEp);
         const nextNode = this.nodes.find((n) => n.id === nextId);
         if (nextNode && nextNode.type === "rotary") {
-          const inDir = this.getDirection(nextEp, currentEp);
           if (!this.nodeHasPort(nextNode, inDir)) continue;
         }
 
@@ -77,9 +99,10 @@ export class CommutatorNetwork {
         const bloom = this.blooms.find((b) => b.id === nextId);
         if (bloom) bloom.powered = true;
 
-        if (!visited.has(nextId)) {
-          visited.add(nextId);
-          queue.push(nextId);
+        const visitKey = `${nextId}:${inDir}`;
+        if (!visited.has(visitKey)) {
+          visited.add(visitKey);
+          queue.push({ id: nextId, fromDir: inDir });
         }
       }
     }
@@ -94,6 +117,13 @@ export class CommutatorNetwork {
         } else {
           node.active = !node.active;
         }
+        this.recomputeNetwork();
+        return true;
+      }
+    }
+    for (const r of this.reflectors) {
+      if (Math.hypot(r.x - px, r.y - py) <= maxDist) {
+        r.angle = (r.angle + 1) % 2;
         this.recomputeNetwork();
         return true;
       }
@@ -201,6 +231,35 @@ export class CommutatorNetwork {
           ctx.stroke();
         }
       }
+      ctx.restore();
+    }
+
+    // Render reflectors
+    for (const r of this.reflectors) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 14, 0, Math.PI * 2);
+      ctx.fillStyle = "#1b1630";
+      ctx.fill();
+      ctx.strokeStyle = "#00bbf9";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Draw mirror bar ('/' or '\')
+      ctx.beginPath();
+      const offset = 9;
+      if (r.angle === 0) {
+        ctx.moveTo(r.x - offset, r.y + offset);
+        ctx.lineTo(r.x + offset, r.y - offset);
+      } else {
+        ctx.moveTo(r.x - offset, r.y - offset);
+        ctx.lineTo(r.x + offset, r.y + offset);
+      }
+      ctx.strokeStyle = "#e8e6f0";
+      ctx.shadowColor = "#00bbf9";
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 3;
+      ctx.stroke();
       ctx.restore();
     }
 

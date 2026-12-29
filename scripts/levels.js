@@ -35,11 +35,15 @@ export const LEVELS = [
       { id: "n1", type: "binary", x: 6 * 48 + 24, y: 7 * 48 + 24, active: false },
       { id: "n2", type: "rotary", x: 6 * 48 + 24, y: 3 * 48 + 24, ports: [0, 1], rotation: 0 },
     ],
+    reflectors: [
+      { id: "r1", x: 13 * 48 + 24, y: 3 * 48 + 24, angle: 0 },
+    ],
     strands: [
       { from: "src1", to: "n1" },
       { from: "n1", to: "b2" },
       { from: "n1", to: "n2" },
-      { from: "n2", to: "b1" },
+      { from: "n2", to: "r1" },
+      { from: "r1", to: "b1" },
     ],
     blooms: [
       { id: "b1", x: 17 * 48 + 24, y: 3 * 48 + 24 },
