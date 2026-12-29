@@ -23,19 +23,21 @@ export const LEVELS = [
   {
     name: "The Whispering Humus",
     difficulty: "Easy",
-    objective: "Activate the commutator to power the Anchor Bloom.",
+    objective: "Walk to the amber Commutator (E) to power the Anchor Bloom.",
     spawnCell: { col: 1, row: 9 },
     grid: DEFAULT_GRID,
-    blocks: [{ col: 3, row: 9 }],
+    blocks: [],
     sources: [{ id: "src1", x: 1 * 48 + 24, y: 9 * 48 + 24 }],
     nodes: [
       { id: "n1", type: "binary", x: 6 * 48 + 24, y: 7 * 48 + 24, active: false },
+      { id: "n2", type: "rotary", x: 6 * 48 + 24, y: 3 * 48 + 24, ports: [0, 1], rotation: 2 },
     ],
     strands: [
       { from: "src1", to: "n1" },
-      { from: "n1", to: "b1" },
+      { from: "n1", to: "n2" },
+      { from: "n2", to: "b1" },
     ],
-    blooms: [{ id: "b1", x: 13 * 48 + 24, y: 7 * 48 + 24 }],
+    blooms: [{ id: "b1", x: 17 * 48 + 24, y: 3 * 48 + 24 }],
   },
   {
     name: "Conduit Currents",
