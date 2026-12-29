@@ -70,12 +70,14 @@ export const LEVELS = [
     ],
   },
   {
-    name: "The Rotary Nexus",
+    name: "The Reflection Chamber",
     difficulty: "Medium",
-    objective: "Align both rotary junctions to power 2 Anchor Blooms.",
+    objective: "Redirect the signal through 2 reflectors and 2 commutators.",
     spawnCell: { col: 1, row: 9 },
     grid: DEFAULT_GRID,
     blocks: [
+      { col: 3, row: 9 },
+      { col: 5, row: 7 },
       { col: 10, row: 5 },
       { col: 11, row: 5 },
     ],
@@ -84,11 +86,17 @@ export const LEVELS = [
       { id: "n1", type: "binary", x: 6 * 48 + 24, y: 7 * 48 + 24, active: false },
       { id: "n2", type: "rotary", x: 6 * 48 + 24, y: 3 * 48 + 24, ports: [0, 1], rotation: 1 },
     ],
+    reflectors: [
+      { id: "r1", x: 13 * 48 + 24, y: 3 * 48 + 24, angle: 0 },
+      { id: "r2", x: 13 * 48 + 24, y: 7 * 48 + 24, angle: 1 },
+    ],
     strands: [
       { from: "src1", to: "n1" },
-      { from: "n1", to: "b2" },
       { from: "n1", to: "n2" },
-      { from: "n2", to: "b1" },
+      { from: "n2", to: "r1" },
+      { from: "r1", to: "b1" },
+      { from: "r1", to: "r2" },
+      { from: "r2", to: "b2" },
     ],
     blooms: [
       { id: "b1", x: 17 * 48 + 24, y: 3 * 48 + 24 },

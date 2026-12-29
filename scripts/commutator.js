@@ -136,16 +136,9 @@ export class CommutatorNetwork {
     return false;
   }
 
-  emitPulse(px, py) {
-    const maxDist = 64;
-    let changed = false;
-    for (const bloom of this.blooms) {
-      if (Math.hypot(bloom.x - px, bloom.y - py) <= maxDist) {
-        bloom.powered = true;
-        changed = true;
-      }
-    }
-    return changed;
+  emitPulse(_px, _py) {
+    // Visual pulse only; Anchor Blooms are powered strictly through the connected commutator network
+    return false;
   }
 
   getPoweredBloomCount() {
