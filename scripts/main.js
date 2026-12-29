@@ -49,7 +49,7 @@ function setPlayerName(name) {
 function loadLevel(index) {
   const level = LEVELS[index];
   levelTitleEl.textContent = `Level ${index + 1}: ${level.name}`;
-  grid = new Grid(level.grid, level.blocks || []);
+  grid = new Grid(level.grid, level.blocks || [], level.gates || []);
   player = new Player(level.spawnCell.col, level.spawnCell.row);
   network = new CommutatorNetwork(level);
   updateHUD();
@@ -77,9 +77,10 @@ function update(dt) {
     }
   }
   if (isPaused || !player || !network || !grid) return;
+  network.update(dt);
+  grid.updateGates(network);
   grid.update(dt);
   player.update(dt, keys, grid);
-  network.update(dt);
   updateHUD();
 }
 

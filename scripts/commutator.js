@@ -3,9 +3,11 @@ export class CommutatorNetwork {
     this.sources = level.sources || [];
     this.nodes = (level.nodes || []).map((n) => ({
       ...n,
-      active: n.active !== undefined ? !!n.active : true,
+      active: n.active !== undefined ? !!n.active : n.type === "rotary",
       rotation: n.rotation || 0,
       ports: n.ports || [0, 1, 2, 3],
+      duration: n.duration || 5,
+      timer: 0,
     }));
     this.reflectors = (level.reflectors || []).map((r) => ({
       ...r,
@@ -114,6 +116,9 @@ export class CommutatorNetwork {
       if (Math.hypot(node.x - px, node.y - py) <= maxDist) {
         if (node.type === "rotary") {
           node.rotation = (node.rotation + 1) % 4;
+        } else if (node.type === "timed") {
+          node.active = true;
+          node.timer = node.duration;
         } else {
           node.active = !node.active;
         }
@@ -153,6 +158,18 @@ export class CommutatorNetwork {
 
   update(dt) {
     this.pulseTime += dt;
+    let changed = false;
+    for (const node of this.nodes) {
+      if (node.type === "timed" && node.active && node.timer > 0) {
+        node.timer -= dt;
+        if (node.timer <= 0) {
+          node.timer = 0;
+          node.active = false;
+          changed = true;
+        }
+      }
+    }
+    if (changed) this.recomputeNetwork();
   }
 
   render(ctx) {
@@ -230,6 +247,16 @@ export class CommutatorNetwork {
           ctx.lineTo(node.x + Math.cos(angle) * 12, node.y + Math.sin(angle) * 12);
           ctx.stroke();
         }
+      }
+      // Draw countdown ring for timed nodes
+      if (node.type === "timed" && node.active && node.timer > 0) {
+        const ratio = node.timer / node.duration;
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 19, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.strokeStyle = "#00f5d4";
+        ctx.lineWidth = 3;
+        ctx.stroke();
       }
       ctx.restore();
     }

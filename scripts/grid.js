@@ -8,7 +8,7 @@ export const TILES = {
 };
 
 export class Grid {
-  constructor(layout, blocks = []) {
+  constructor(layout, blocks = [], gates = []) {
     this.layout = layout.map((row) => [...row]);
     this.rows = this.layout.length;
     this.cols = this.layout[0]?.length || 0;
@@ -18,6 +18,20 @@ export class Grid {
       x: b.col * TILE_SIZE + TILE_SIZE / 2,
       y: b.row * TILE_SIZE + TILE_SIZE / 2,
     }));
+    this.gates = gates.map((g) => ({ ...g, open: !!g.open }));
+  }
+
+  getGateAt(col, row) {
+    return this.gates.find((g) => g.col === col && g.row === row) || null;
+  }
+
+  updateGates(network) {
+    for (const gate of this.gates) {
+      if (gate.linkedNodeId) {
+        const node = network.nodes.find((n) => n.id === gate.linkedNodeId);
+        gate.open = !!(node && node.active);
+      }
+    }
   }
 
   getBlockAt(col, row) {
@@ -57,7 +71,10 @@ export class Grid {
   }
 
   isWalkable(col, row) {
-    return this.getTile(col, row) !== TILES.WALL;
+    if (this.getTile(col, row) === TILES.WALL) return false;
+    const gate = this.getGateAt(col, row);
+    if (gate && !gate.open) return false;
+    return true;
   }
 
   gridToWorld(col, row) {
@@ -93,6 +110,25 @@ export class Grid {
           }
         }
       }
+    }
+
+    // Render timed/linked gates
+    for (const g of this.gates) {
+      const gx = g.col * TILE_SIZE;
+      const gy = g.row * TILE_SIZE;
+      ctx.save();
+      if (!g.open) {
+        ctx.fillStyle = "rgba(230, 57, 70, 0.35)";
+        ctx.strokeStyle = "#e63946";
+        ctx.lineWidth = 2;
+        ctx.fillRect(gx + 4, gy + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+        ctx.strokeRect(gx + 4, gy + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+      } else {
+        ctx.strokeStyle = "rgba(0, 245, 212, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(gx + 6, gy + 6, TILE_SIZE - 12, TILE_SIZE - 12);
+      }
+      ctx.restore();
     }
 
     // Render movable puzzle blocks

@@ -32,8 +32,11 @@ export const LEVELS = [
     ],
     sources: [{ id: "src1", x: 1 * 48 + 24, y: 9 * 48 + 24 }],
     nodes: [
-      { id: "n1", type: "binary", x: 6 * 48 + 24, y: 7 * 48 + 24, active: false },
+      { id: "n1", type: "timed", x: 6 * 48 + 24, y: 7 * 48 + 24, active: false, duration: 6 },
       { id: "n2", type: "rotary", x: 6 * 48 + 24, y: 3 * 48 + 24, ports: [0, 1], rotation: 0 },
+    ],
+    gates: [
+      { col: 12, row: 7, linkedNodeId: "n1" },
     ],
     reflectors: [
       { id: "r1", x: 13 * 48 + 24, y: 3 * 48 + 24, angle: 0 },
