@@ -27,7 +27,7 @@ export const LEVELS = [
     sources: [{ id: "src1", x: 1 * 48 + 24, y: 9 * 48 + 24 }],
     nodes: [
       { id: "n1", type: "binary", x: 6 * 48 + 24, y: 7 * 48 + 24, active: false },
-      { id: "n2", type: "binary", x: 9 * 48 + 24, y: 3 * 48 + 24, active: false },
+      { id: "n2", type: "rotary", x: 6 * 48 + 24, y: 3 * 48 + 24, ports: [0, 1], rotation: 0 },
     ],
     strands: [
       { from: "src1", to: "n1" },

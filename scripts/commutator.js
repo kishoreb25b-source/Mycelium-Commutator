@@ -1,7 +1,12 @@
 export class CommutatorNetwork {
   constructor(level) {
     this.sources = level.sources || [];
-    this.nodes = (level.nodes || []).map((n) => ({ ...n, active: !!n.active }));
+    this.nodes = (level.nodes || []).map((n) => ({
+      ...n,
+      active: n.active !== undefined ? !!n.active : true,
+      rotation: n.rotation || 0,
+      ports: n.ports || [0, 1, 2, 3],
+    }));
     this.blooms = (level.blooms || []).map((b) => ({ ...b, powered: false }));
     this.strands = (level.strands || []).map((s) => ({ ...s, powered: false }));
     this.pulseTime = 0;
@@ -17,6 +22,20 @@ export class CommutatorNetwork {
     );
   }
 
+  getDirection(fromEp, toEp) {
+    const dx = toEp.x - fromEp.x;
+    const dy = toEp.y - fromEp.y;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      return dx >= 0 ? 0 : 2; // 0: Right, 2: Left
+    }
+    return dy >= 0 ? 1 : 3; // 1: Down, 3: Up
+  }
+
+  nodeHasPort(node, dir) {
+    if (node.type !== "rotary") return node.active;
+    return node.ports.some((p) => (p + node.rotation) % 4 === dir);
+  }
+
   recomputeNetwork() {
     for (const s of this.strands) s.powered = false;
     for (const b of this.blooms) b.powered = false;
@@ -26,17 +45,33 @@ export class CommutatorNetwork {
 
     while (queue.length > 0) {
       const currentId = queue.shift();
+      const currentEp = this.getEndpoint(currentId);
       const currentNode = this.nodes.find((n) => n.id === currentId);
 
-      // If this is a commutator node and it's inactive, it blocks signal flow
-      if (currentNode && !currentNode.active) continue;
+      // Binary nodes block all flow when inactive
+      if (currentNode && currentNode.type !== "rotary" && !currentNode.active) continue;
 
       for (const strand of this.strands) {
         let nextId = null;
         if (strand.from === currentId) nextId = strand.to;
         else if (strand.to === currentId) nextId = strand.from;
-
         if (!nextId) continue;
+
+        const nextEp = this.getEndpoint(nextId);
+        if (!currentEp || !nextEp) continue;
+
+        // Validate outgoing port if current is a rotary node
+        if (currentNode && currentNode.type === "rotary") {
+          const outDir = this.getDirection(currentEp, nextEp);
+          if (!this.nodeHasPort(currentNode, outDir)) continue;
+        }
+
+        // Validate incoming port if next is a rotary node
+        const nextNode = this.nodes.find((n) => n.id === nextId);
+        if (nextNode && nextNode.type === "rotary") {
+          const inDir = this.getDirection(nextEp, currentEp);
+          if (!this.nodeHasPort(nextNode, inDir)) continue;
+        }
 
         strand.powered = true;
         const bloom = this.blooms.find((b) => b.id === nextId);
@@ -54,7 +89,11 @@ export class CommutatorNetwork {
     const maxDist = 52;
     for (const node of this.nodes) {
       if (Math.hypot(node.x - px, node.y - py) <= maxDist) {
-        node.active = !node.active;
+        if (node.type === "rotary") {
+          node.rotation = (node.rotation + 1) % 4;
+        } else {
+          node.active = !node.active;
+        }
         this.recomputeNetwork();
         return true;
       }
@@ -138,8 +177,9 @@ export class CommutatorNetwork {
       ctx.save();
       ctx.beginPath();
       ctx.arc(node.x, node.y, 14, 0, Math.PI * 2);
-      ctx.fillStyle = node.active ? "#ffb703" : "#2b2740";
-      if (node.active) {
+      const isLit = node.type === "rotary" || node.active;
+      ctx.fillStyle = isLit ? "#ffb703" : "#2b2740";
+      if (isLit) {
         ctx.shadowColor = "#ffb703";
         ctx.shadowBlur = 12;
       }
@@ -147,6 +187,20 @@ export class CommutatorNetwork {
       ctx.strokeStyle = "#e8e6f0";
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      // Draw directional ports for rotary nodes
+      if (node.type === "rotary") {
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#05030a";
+        ctx.lineWidth = 3;
+        for (const p of node.ports) {
+          const angle = ((p + node.rotation) % 4) * (Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(node.x, node.y);
+          ctx.lineTo(node.x + Math.cos(angle) * 12, node.y + Math.sin(angle) * 12);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
     }
 
