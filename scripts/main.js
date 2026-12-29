@@ -9,8 +9,10 @@ const canvas = document.getElementById("game-canvas");
 
 const playerNameDisplayEl = document.getElementById("player-name-display");
 const levelTitleEl = document.getElementById("level-title");
+const levelObjectiveEl = document.getElementById("level-objective");
 const bioChargeBarEl = document.getElementById("bio-charge-bar");
 const bloomsStatusEl = document.getElementById("blooms-status");
+const pauseBtn = document.getElementById("pause-btn");
 
 const startPanel = document.getElementById("start-panel");
 const startForm = document.getElementById("start-form");
@@ -19,9 +21,13 @@ const playerNameInput = document.getElementById("player-name-input");
 const menuPanel = document.getElementById("menu-panel");
 const menuBtn = document.getElementById("menu-btn");
 const menuPlayerInfo = document.getElementById("menu-player-info");
-const resumeBtn = document.getElementById("resume-btn");
-const restartBtn = document.getElementById("restart-btn");
-const changeNameBtn = document.getElementById("change-name-btn");
+const playBtn = document.getElementById("play-btn");
+const levelSelectBtn = document.getElementById("level-select-btn");
+const soundToggleBtn = document.getElementById("sound-toggle-btn");
+
+const levelSelectPanel = document.getElementById("level-select-panel");
+const levelSelectGrid = document.getElementById("level-select-grid");
+const levelBackBtn = document.getElementById("level-back-btn");
 
 const completePanel = document.getElementById("complete-panel");
 const completeTitle = document.getElementById("complete-title");
@@ -39,6 +45,7 @@ let player = null;
 let network = null;
 let isPaused = true;
 let levelCompleted = false;
+let soundEnabled = true;
 
 // Subtle drifting bioluminescent spores for gloomy subterranean atmosphere
 const ambientSpores = Array.from({ length: 28 }, () => ({
@@ -61,12 +68,30 @@ function loadLevel(index) {
   historyStack.length = 0;
   const level = LEVELS[index];
   levelTitleEl.textContent = `Level ${index + 1}/${LEVELS.length}: ${level.name} [${level.difficulty}]`;
+  levelObjectiveEl.textContent = `Objective: ${level.objective}`;
   grid = new Grid(level.grid, level.blocks || [], level.gates || []);
   player = new Player(level.spawnCell.col, level.spawnCell.row);
   network = new CommutatorNetwork(level);
   levelCompleted = false;
   completePanel.classList.add("hidden");
+  renderLevelButtons();
   updateHUD();
+}
+
+function renderLevelButtons() {
+  levelSelectGrid.innerHTML = "";
+  LEVELS.forEach((_, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `level-btn${idx === currentLevelIndex ? " active" : ""}`;
+    btn.textContent = `L${idx + 1}`;
+    btn.addEventListener("click", () => {
+      loadLevel(idx);
+      levelSelectPanel.classList.add("hidden");
+      toggleMenu(false);
+    });
+    levelSelectGrid.appendChild(btn);
+  });
 }
 
 function updateHUD() {
@@ -134,6 +159,7 @@ function undoLastAction() {
 
 function toggleMenu(show) {
   isPaused = show;
+  pauseBtn.textContent = isPaused ? "Resume" : "Pause";
   menuPanel.classList.toggle("hidden", !show);
 }
 
@@ -210,26 +236,36 @@ startForm.addEventListener("submit", (e) => {
   e.preventDefault();
   setPlayerName(playerNameInput.value);
   startPanel.classList.add("hidden");
-  isPaused = false;
+  toggleMenu(true);
+});
+
+pauseBtn.addEventListener("click", () => {
+  if (!startPanel.classList.contains("hidden")) return;
+  isPaused = !isPaused;
+  pauseBtn.textContent = isPaused ? "Resume" : "Pause";
 });
 
 menuBtn.addEventListener("click", () => {
   if (!startPanel.classList.contains("hidden")) return;
+  levelSelectPanel.classList.add("hidden");
   toggleMenu(menuPanel.classList.contains("hidden"));
 });
 
-resumeBtn.addEventListener("click", () => toggleMenu(false));
+playBtn.addEventListener("click", () => toggleMenu(false));
 
-restartBtn.addEventListener("click", () => {
-  loadLevel(currentLevelIndex);
-  toggleMenu(false);
+levelSelectBtn.addEventListener("click", () => {
+  menuPanel.classList.add("hidden");
+  levelSelectPanel.classList.remove("hidden");
 });
 
-changeNameBtn.addEventListener("click", () => {
-  toggleMenu(false);
-  isPaused = true;
-  startPanel.classList.remove("hidden");
-  playerNameInput.focus();
+levelBackBtn.addEventListener("click", () => {
+  levelSelectPanel.classList.add("hidden");
+  menuPanel.classList.remove("hidden");
+});
+
+soundToggleBtn.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundToggleBtn.textContent = `Sound: ${soundEnabled ? "On" : "Off"}`;
 });
 
 nextLevelBtn.addEventListener("click", () => {

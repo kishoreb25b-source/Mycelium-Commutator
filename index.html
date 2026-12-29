@@ -24,9 +24,11 @@
       </div>
       <div class="hud-right">
         <span id="blooms-status">Anchor Blooms: 0 / 2</span>
+        <button id="pause-btn" class="btn btn-small" type="button">Pause</button>
         <button id="menu-btn" class="btn btn-small" type="button">Main Menu</button>
       </div>
     </header>
+    <div id="level-objective">Objective: Activate the commutator to power the Anchor Bloom.</div>
 
     <div id="canvas-wrapper">
       <canvas id="game-canvas" width="960" height="540"></canvas>
@@ -45,15 +47,27 @@
         </div>
       </div>
 
-      <!-- Main Menu / Pause Panel -->
+      <!-- Main Menu Panel -->
       <div id="menu-panel" class="overlay-panel hidden">
         <div class="panel-card">
-          <h2>Main Menu</h2>
+          <h2>Mycelium Commutator</h2>
           <p id="menu-player-info" class="panel-subtitle">Active Spore: Kip</p>
           <div class="menu-actions">
-            <button id="resume-btn" class="btn btn-primary" type="button">Resume</button>
-            <button id="restart-btn" class="btn btn-secondary" type="button">Restart Level</button>
-            <button id="change-name-btn" class="btn btn-secondary" type="button">Change Player</button>
+            <button id="play-btn" class="btn btn-primary" type="button">Play</button>
+            <button id="level-select-btn" class="btn btn-secondary" type="button">Level Selection</button>
+            <button id="sound-toggle-btn" class="btn btn-secondary" type="button">Sound: On</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Selection Panel -->
+      <div id="level-select-panel" class="overlay-panel hidden">
+        <div class="panel-card">
+          <h2>Select Level</h2>
+          <p class="panel-subtitle">Choose a subterranean stratum</p>
+          <div id="level-select-grid" class="level-grid"></div>
+          <div class="menu-actions">
+            <button id="level-back-btn" class="btn btn-secondary" type="button">Back to Menu</button>
           </div>
         </div>
       </div>
