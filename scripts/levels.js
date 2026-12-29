@@ -132,7 +132,7 @@ export const LEVELS = [
   {
     name: "Heart of the Grand Commutator",
     difficulty: "Expert",
-    objective: "Synchronize all 3 Anchor Blooms to restore the Canopy.",
+    objective: "Combine blocks, rotary, reflectors, and timed gate to power 3 Blooms.",
     spawnCell: { col: 1, row: 9 },
     grid: DEFAULT_GRID,
     blocks: [
@@ -142,22 +142,26 @@ export const LEVELS = [
     gates: [{ col: 12, row: 7, linkedNodeId: "n1" }],
     sources: [{ id: "src1", x: 1 * 48 + 24, y: 9 * 48 + 24 }],
     nodes: [
-      { id: "n1", type: "timed", x: 6 * 48 + 24, y: 7 * 48 + 24, active: false, duration: 10 },
+      { id: "n1", type: "timed", x: 6 * 48 + 24, y: 7 * 48 + 24, active: false, duration: 12 },
       { id: "n2", type: "rotary", x: 6 * 48 + 24, y: 3 * 48 + 24, ports: [0, 1], rotation: 0 },
     ],
-    reflectors: [{ id: "r1", x: 13 * 48 + 24, y: 3 * 48 + 24, angle: 0 }],
+    reflectors: [
+      { id: "r1", x: 13 * 48 + 24, y: 3 * 48 + 24, angle: 0 },
+      { id: "r2", x: 13 * 48 + 24, y: 7 * 48 + 24, angle: 1 },
+    ],
     strands: [
       { from: "src1", to: "n1" },
       { from: "n1", to: "b2" },
       { from: "n1", to: "n2" },
       { from: "n2", to: "r1" },
       { from: "r1", to: "b1" },
-      { from: "r1", to: "b3" },
+      { from: "r1", to: "r2" },
+      { from: "r2", to: "b3" },
     ],
     blooms: [
-      { id: "b1", x: 17 * 48 + 24, y: 3 * 48 + 24 },
-      { id: "b2", x: 13 * 48 + 24, y: 7 * 48 + 24 },
-      { id: "b3", x: 13 * 48 + 24, y: 1 * 48 + 24 },
+      { id: "b1", x: 13 * 48 + 24, y: 1 * 48 + 24 },
+      { id: "b2", x: 10 * 48 + 24, y: 7 * 48 + 24 },
+      { id: "b3", x: 17 * 48 + 24, y: 7 * 48 + 24 },
     ],
   },
 ];
