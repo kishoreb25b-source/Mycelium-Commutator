@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mycelium Commutator</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="game-container">
+    <header id="hud">
+      <div class="hud-left">
+        <span id="level-title">Level 1: The Whispering Humus</span>
+      </div>
+      <div class="hud-center">
+        <label for="bio-charge-bar">Bio-Charge</label>
+        <div class="bar-track">
+          <div id="bio-charge-bar" class="bar-fill"></div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <span id="blooms-status">Anchor Blooms: 0 / 2</span>
+      </div>
+    </header>
+
+    <canvas id="game-canvas" width="960" height="540"></canvas>
+
+    <footer id="controls-hint">
+      <span><strong>Move:</strong> A / D</span>
+      <span><strong>Jump:</strong> Space / W</span>
+      <span><strong>Spore-Dash:</strong> Shift / J</span>
+      <span><strong>Flip Commutator:</strong> E / K</span>
+      <span><strong>Pulse Emit:</strong> Q / L</span>
+    </footer>
+  </div>
+
+  <script type="module" src="scripts/main.js"></script>
+</body>
+</html>
