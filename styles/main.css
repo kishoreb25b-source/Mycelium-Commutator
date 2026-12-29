@@ -23,9 +23,12 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  padding: 12px;
 }
 
 #game-container {
+  width: 100%;
+  max-width: 992px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -38,16 +41,29 @@ body {
 
 #hud {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   font-size: 0.9rem;
   padding: 4px 8px;
 }
 
-.hud-center {
+.hud-left,
+.hud-center,
+.hud-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+
+.hud-divider {
+  color: var(--mycelium-dim);
+}
+
+#player-name-display {
+  color: var(--mycelium-glow);
+  font-weight: 600;
 }
 
 .bar-track {
@@ -65,21 +81,153 @@ body {
   transition: width 0.1s linear;
 }
 
-#game-canvas {
-  background-color: #07050d;
+#canvas-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   border: 1px solid var(--mycelium-dim);
   border-radius: 6px;
+  overflow: hidden;
+  background-color: #07050d;
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
   display: block;
+}
+
+.overlay-panel {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 5, 13, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  z-index: 10;
+}
+
+.overlay-panel.hidden {
+  display: none;
+}
+
+.panel-card {
+  width: 100%;
+  max-width: 380px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--mycelium-glow);
+  border-radius: 10px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 0 24px rgba(0, 245, 212, 0.15);
+}
+
+.panel-card h1,
+.panel-card h2 {
+  color: var(--mycelium-glow);
+  margin-bottom: 6px;
+}
+
+.panel-subtitle {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 18px;
+}
+
+#start-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+#start-form label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+#player-name-input {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--mycelium-dim);
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-size: 1rem;
+  outline: none;
+}
+
+#player-name-input:focus {
+  border-color: var(--mycelium-glow);
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.btn:hover {
+  opacity: 0.92;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  padding: 10px 16px;
+  background-color: var(--mycelium-glow);
+  color: #07050d;
+  font-size: 0.95rem;
+}
+
+.btn-secondary {
+  padding: 10px 16px;
+  background-color: var(--mycelium-dim);
+  color: var(--text-main);
+  font-size: 0.95rem;
+}
+
+.btn-small {
+  padding: 5px 10px;
+  background-color: var(--mycelium-dim);
+  color: var(--text-main);
+  font-size: 0.8rem;
 }
 
 #controls-hint {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
   font-size: 0.8rem;
   color: var(--text-muted);
 }
 
 #controls-hint strong {
   color: var(--mycelium-glow);
+}
+
+@media (max-width: 680px) {
+  #game-container {
+    padding: 10px;
+  }
+
+  #hud {
+    font-size: 0.8rem;
+  }
+
+  .bar-track {
+    width: 100px;
+  }
 }

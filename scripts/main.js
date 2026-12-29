@@ -5,15 +5,36 @@ import { LEVELS } from "./levels.js";
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
 
+const playerNameDisplayEl = document.getElementById("player-name-display");
 const levelTitleEl = document.getElementById("level-title");
 const bioChargeBarEl = document.getElementById("bio-charge-bar");
 const bloomsStatusEl = document.getElementById("blooms-status");
 
+const startPanel = document.getElementById("start-panel");
+const startForm = document.getElementById("start-form");
+const playerNameInput = document.getElementById("player-name-input");
+
+const menuPanel = document.getElementById("menu-panel");
+const menuBtn = document.getElementById("menu-btn");
+const menuPlayerInfo = document.getElementById("menu-player-info");
+const resumeBtn = document.getElementById("resume-btn");
+const restartBtn = document.getElementById("restart-btn");
+const changeNameBtn = document.getElementById("change-name-btn");
+
 const keys = new Set();
+let playerName = "Kip";
 let currentLevelIndex = 0;
 let player = null;
 let network = null;
 let lastTime = 0;
+let isPaused = true;
+
+function setPlayerName(name) {
+  const trimmed = name.trim() || "Kip";
+  playerName = trimmed;
+  playerNameDisplayEl.textContent = `Spore: ${playerName}`;
+  menuPlayerInfo.textContent = `Active Spore: ${playerName}`;
+}
 
 function loadLevel(index) {
   const level = LEVELS[index];
@@ -24,13 +45,20 @@ function loadLevel(index) {
 }
 
 function updateHUD() {
+  if (!player || !network) return;
   bioChargeBarEl.style.width = `${Math.max(0, Math.min(100, player.bioCharge))}%`;
   const powered = network.getPoweredBloomCount();
   const total = network.blooms.length;
   bloomsStatusEl.textContent = `Anchor Blooms: ${powered} / ${total}`;
 }
 
+function toggleMenu(show) {
+  isPaused = show;
+  menuPanel.classList.toggle("hidden", !show);
+}
+
 function update(dt) {
+  if (isPaused || !player || !network) return;
   player.update(dt, keys, canvas.width, canvas.height);
   network.update(dt);
   updateHUD();
@@ -38,6 +66,7 @@ function update(dt) {
 
 function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!player || !network) return;
   network.render(ctx);
   player.render(ctx);
 }
@@ -52,7 +81,40 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
+startForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  setPlayerName(playerNameInput.value);
+  startPanel.classList.add("hidden");
+  isPaused = false;
+});
+
+menuBtn.addEventListener("click", () => {
+  if (!startPanel.classList.contains("hidden")) return;
+  toggleMenu(menuPanel.classList.contains("hidden"));
+});
+
+resumeBtn.addEventListener("click", () => toggleMenu(false));
+
+restartBtn.addEventListener("click", () => {
+  loadLevel(currentLevelIndex);
+  toggleMenu(false);
+});
+
+changeNameBtn.addEventListener("click", () => {
+  toggleMenu(false);
+  isPaused = true;
+  startPanel.classList.remove("hidden");
+  playerNameInput.focus();
+});
+
 window.addEventListener("keydown", (e) => {
+  if (e.code === "Escape" && startPanel.classList.contains("hidden")) {
+    toggleMenu(menuPanel.classList.contains("hidden"));
+    return;
+  }
+
+  if (isPaused) return;
+
   keys.add(e.code);
   if (e.code === "KeyE" || e.code === "KeyK") {
     network.interactNearest(player.x, player.y);
