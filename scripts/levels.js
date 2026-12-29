@@ -42,22 +42,32 @@ export const LEVELS = [
   {
     name: "Conduit Currents",
     difficulty: "Normal",
-    objective: "Rotate the junction to redirect power to the upper Bloom.",
+    objective: "Push blocks, align the rotary junction, and angle the reflector.",
     spawnCell: { col: 1, row: 9 },
     grid: DEFAULT_GRID,
     blocks: [
       { col: 3, row: 9 },
       { col: 5, row: 7 },
+      { col: 7, row: 3 },
+      { col: 8, row: 5 },
     ],
     sources: [{ id: "src1", x: 1 * 48 + 24, y: 9 * 48 + 24 }],
     nodes: [
-      { id: "n1", type: "rotary", x: 6 * 48 + 24, y: 3 * 48 + 24, ports: [0, 1], rotation: 0 },
+      { id: "n1", type: "binary", x: 6 * 48 + 24, y: 7 * 48 + 24, active: false },
+      { id: "n2", type: "rotary", x: 6 * 48 + 24, y: 3 * 48 + 24, ports: [0, 1], rotation: 0 },
     ],
+    reflectors: [{ id: "r1", x: 13 * 48 + 24, y: 3 * 48 + 24, angle: 0 }],
     strands: [
       { from: "src1", to: "n1" },
-      { from: "n1", to: "b1" },
+      { from: "n1", to: "b2" },
+      { from: "n1", to: "n2" },
+      { from: "n2", to: "r1" },
+      { from: "r1", to: "b1" },
     ],
-    blooms: [{ id: "b1", x: 17 * 48 + 24, y: 3 * 48 + 24 }],
+    blooms: [
+      { id: "b1", x: 17 * 48 + 24, y: 3 * 48 + 24 },
+      { id: "b2", x: 13 * 48 + 24, y: 7 * 48 + 24 },
+    ],
   },
   {
     name: "The Rotary Nexus",
