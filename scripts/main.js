@@ -60,7 +60,7 @@ function loadLevel(index) {
   currentLevelIndex = index;
   historyStack.length = 0;
   const level = LEVELS[index];
-  levelTitleEl.textContent = `Level ${index + 1}: ${level.name}`;
+  levelTitleEl.textContent = `Level ${index + 1}/${LEVELS.length}: ${level.name} [${level.difficulty}]`;
   grid = new Grid(level.grid, level.blocks || [], level.gates || []);
   player = new Player(level.spawnCell.col, level.spawnCell.row);
   network = new CommutatorNetwork(level);
