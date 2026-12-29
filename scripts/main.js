@@ -287,6 +287,38 @@ soundToggleBtn.addEventListener("click", () => {
   soundToggleBtn.textContent = `Sound: ${soundEnabled ? "On" : "Off"}`;
 });
 
+// Mobile touch controls
+document.querySelectorAll(".touch-btn[data-key]").forEach((btn) => {
+  const code = btn.dataset.key;
+  btn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (isPaused) return;
+    saveSnapshot();
+    keys.add(code);
+  });
+  btn.addEventListener("pointerup", () => keys.delete(code));
+  btn.addEventListener("pointerleave", () => keys.delete(code));
+});
+
+document.querySelectorAll(".touch-btn[data-action]").forEach((btn) => {
+  btn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (isPaused) return;
+    const action = btn.dataset.action;
+    if (action === "interact") {
+      saveSnapshot();
+      if (network.interactNearest(player.x, player.y)) sound.playSfx("switch");
+    } else if (action === "dash") {
+      saveSnapshot();
+      if (player.dash(keys, grid)) sound.playSfx("dash");
+    } else if (action === "undo") {
+      undoLastAction();
+    } else if (action === "reset") {
+      loadLevel(currentLevelIndex);
+    }
+  });
+});
+
 nextLevelBtn.addEventListener("click", () => {
   if (currentLevelIndex + 1 < LEVELS.length) {
     loadLevel(currentLevelIndex + 1);
