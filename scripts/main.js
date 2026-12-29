@@ -31,6 +31,7 @@ const replayLevelBtn = document.getElementById("replay-level-btn");
 
 const keys = new Set();
 const puzzleValidator = new PuzzleValidator();
+const historyStack = [];
 let playerName = "Kip";
 let currentLevelIndex = 0;
 let grid = null;
@@ -57,6 +58,7 @@ function setPlayerName(name) {
 
 function loadLevel(index) {
   currentLevelIndex = index;
+  historyStack.length = 0;
   const level = LEVELS[index];
   levelTitleEl.textContent = `Level ${index + 1}: ${level.name}`;
   grid = new Grid(level.grid, level.blocks || [], level.gates || []);
@@ -73,6 +75,61 @@ function updateHUD() {
   const powered = network.getPoweredBloomCount();
   const total = network.blooms.length;
   bloomsStatusEl.textContent = `Anchor Blooms: ${powered} / ${total}`;
+}
+
+function saveSnapshot() {
+  if (!player || !grid || !network) return;
+  historyStack.push({
+    playerCol: player.col,
+    playerRow: player.row,
+    blocks: grid.blocks.map((b) => ({ col: b.col, row: b.row })),
+    nodes: network.nodes.map((n) => ({ active: n.active, rotation: n.rotation, timer: n.timer })),
+    reflectors: network.reflectors.map((r) => ({ angle: r.angle })),
+    blooms: network.blooms.map((b) => ({ powered: b.powered })),
+  });
+  if (historyStack.length > 50) historyStack.shift();
+}
+
+function undoLastAction() {
+  if (historyStack.length === 0 || !player || !grid || !network) return;
+  const snap = historyStack.pop();
+
+  player.col = snap.playerCol;
+  player.row = snap.playerRow;
+  const pos = grid.gridToWorld(player.col, player.row);
+  player.targetX = pos.x;
+  player.targetY = pos.y;
+  player.x = pos.x;
+  player.y = pos.y;
+
+  snap.blocks.forEach((b, i) => {
+    if (grid.blocks[i]) {
+      grid.blocks[i].col = b.col;
+      grid.blocks[i].row = b.row;
+      const bPos = grid.gridToWorld(b.col, b.row);
+      grid.blocks[i].x = bPos.x;
+      grid.blocks[i].y = bPos.y;
+    }
+  });
+
+  snap.nodes.forEach((n, i) => {
+    if (network.nodes[i]) {
+      network.nodes[i].active = n.active;
+      network.nodes[i].rotation = n.rotation;
+      network.nodes[i].timer = n.timer;
+    }
+  });
+
+  snap.reflectors.forEach((r, i) => {
+    if (network.reflectors[i]) network.reflectors[i].angle = r.angle;
+  });
+
+  network.recomputeNetwork();
+  snap.blooms.forEach((b, i) => {
+    if (network.blooms[i] && b.powered) network.blooms[i].powered = true;
+  });
+  grid.updateGates(network);
+  updateHUD();
 }
 
 function toggleMenu(show) {
@@ -195,15 +252,31 @@ window.addEventListener("keydown", (e) => {
 
   if (isPaused) return;
 
+  if (e.code === "KeyZ") {
+    undoLastAction();
+    return;
+  }
+  if (e.code === "KeyR") {
+    loadLevel(currentLevelIndex);
+    return;
+  }
+
+  if (["KeyA", "KeyD", "KeyW", "KeyS", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.code) && !keys.has(e.code)) {
+    saveSnapshot();
+  }
+
   keys.add(e.code);
   if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyJ") {
+    saveSnapshot();
     player.dash(keys, grid);
   }
   if (e.code === "KeyE" || e.code === "KeyK") {
+    saveSnapshot();
     network.interactNearest(player.x, player.y);
   }
   if (e.code === "KeyQ" || e.code === "KeyL") {
     if (player.consumeCharge(15)) {
+      saveSnapshot();
       player.triggerPulseEffect();
       network.emitPulse(player.x, player.y);
     }
