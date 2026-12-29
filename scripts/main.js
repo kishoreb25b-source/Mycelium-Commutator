@@ -1,4 +1,5 @@
 import { GameEngine } from "./engine.js";
+import { Grid } from "./grid.js";
 import { Player } from "./player.js";
 import { CommutatorNetwork } from "./commutator.js";
 import { LEVELS } from "./levels.js";
@@ -24,6 +25,7 @@ const changeNameBtn = document.getElementById("change-name-btn");
 const keys = new Set();
 let playerName = "Kip";
 let currentLevelIndex = 0;
+let grid = null;
 let player = null;
 let network = null;
 let isPaused = true;
@@ -47,7 +49,8 @@ function setPlayerName(name) {
 function loadLevel(index) {
   const level = LEVELS[index];
   levelTitleEl.textContent = `Level ${index + 1}: ${level.name}`;
-  player = new Player(level.spawn.x, level.spawn.y);
+  grid = new Grid(level.grid);
+  player = new Player(level.spawnCell.col, level.spawnCell.row);
   network = new CommutatorNetwork(level);
   updateHUD();
 }
@@ -73,8 +76,8 @@ function update(dt) {
       s.x = Math.random() * canvas.width;
     }
   }
-  if (isPaused || !player || !network) return;
-  player.update(dt, keys, canvas.width, canvas.height);
+  if (isPaused || !player || !network || !grid) return;
+  player.update(dt, keys, grid);
   network.update(dt);
   updateHUD();
 }
@@ -100,7 +103,8 @@ function renderBackground(ctx, targetCanvas) {
 
 function render(ctx, targetCanvas) {
   renderBackground(ctx, targetCanvas);
-  if (!player || !network) return;
+  if (!player || !network || !grid) return;
+  grid.render(ctx);
   network.render(ctx);
   player.render(ctx);
 }
@@ -151,7 +155,7 @@ window.addEventListener("keydown", (e) => {
 
   keys.add(e.code);
   if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyJ") {
-    player.dash(keys);
+    player.dash(keys, grid);
   }
   if (e.code === "KeyE" || e.code === "KeyK") {
     network.interactNearest(player.x, player.y);

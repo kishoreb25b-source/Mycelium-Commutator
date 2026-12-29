@@ -1,14 +1,17 @@
+import { TILE_SIZE } from "./grid.js";
+
 export class Player {
-  constructor(x, y) {
-    this.x = x;
-    this.y = y;
-    this.vx = 0;
-    this.vy = 0;
+  constructor(col, row) {
+    this.col = col;
+    this.row = row;
+    this.x = col * TILE_SIZE + TILE_SIZE / 2;
+    this.y = row * TILE_SIZE + TILE_SIZE / 2;
+    this.targetX = this.x;
+    this.targetY = this.y;
+
     this.radius = 13;
-    this.speed = 250;
-    this.jumpForce = -430;
-    this.gravity = 980;
-    this.grounded = false;
+    this.moveSpeed = 12;
+    this.moveCooldown = 0;
     this.bioCharge = 100;
 
     // Animation & state
@@ -16,8 +19,6 @@ export class Player {
     this.animTime = 0;
     this.scaleX = 1;
     this.scaleY = 1;
-    this.dashTimer = 0;
-    this.dashCooldown = 0;
     this.pulseRing = 0;
     this.trail = [];
   }
@@ -30,95 +31,92 @@ export class Player {
     return false;
   }
 
-  dash(keys) {
-    if (this.dashCooldown > 0 || !this.consumeCharge(20)) return false;
+  tryMove(dCol, dRow, grid) {
+    if (this.moveCooldown > 0) return false;
+    const nextCol = this.col + dCol;
+    const nextRow = this.row + dRow;
 
-    let dx = 0;
-    let dy = 0;
-    if (keys.has("KeyA") || keys.has("ArrowLeft")) dx -= 1;
-    if (keys.has("KeyD") || keys.has("ArrowRight")) dx += 1;
-    if (keys.has("KeyW") || keys.has("ArrowUp")) dy -= 1;
-    if (keys.has("KeyS") || keys.has("ArrowDown")) dy += 1;
+    if (dCol !== 0) this.facing = dCol;
 
-    if (dx === 0 && dy === 0) dx = this.facing;
-    const len = Math.hypot(dx, dy) || 1;
+    if (!grid.isWalkable(nextCol, nextRow)) {
+      this.scaleX = 0.85;
+      this.scaleY = 1.15;
+      this.moveCooldown = 0.1;
+      return false;
+    }
 
-    this.vx = (dx / len) * 580;
-    this.vy = (dy / len) * 580;
-    this.dashTimer = 0.16;
-    this.dashCooldown = 0.45;
-    this.scaleX = 1.35;
-    this.scaleY = 0.72;
+    this.col = nextCol;
+    this.row = nextRow;
+    const pos = grid.gridToWorld(this.col, this.row);
+    this.targetX = pos.x;
+    this.targetY = pos.y;
+    this.moveCooldown = 0.14;
+    this.scaleX = dCol !== 0 ? 1.2 : 0.85;
+    this.scaleY = dCol !== 0 ? 0.85 : 1.2;
+    this.trail.push({ x: this.x, y: this.y, alpha: 0.45 });
     return true;
+  }
+
+  dash(keys, grid) {
+    if (!this.consumeCharge(20)) return false;
+    let dCol = 0;
+    let dRow = 0;
+    if (keys.has("KeyA") || keys.has("ArrowLeft")) dCol = -1;
+    else if (keys.has("KeyD") || keys.has("ArrowRight")) dCol = 1;
+    else if (keys.has("KeyW") || keys.has("ArrowUp")) dRow = -1;
+    else if (keys.has("KeyS") || keys.has("ArrowDown")) dRow = 1;
+    else dCol = this.facing;
+
+    // Dash up to 2 tiles if walkable
+    let moved = false;
+    for (let i = 0; i < 2; i++) {
+      if (grid.isWalkable(this.col + dCol, this.row + dRow)) {
+        this.col += dCol;
+        this.row += dRow;
+        moved = true;
+      } else {
+        break;
+      }
+    }
+
+    if (moved) {
+      const pos = grid.gridToWorld(this.col, this.row);
+      this.targetX = pos.x;
+      this.targetY = pos.y;
+      this.trail.push({ x: this.x, y: this.y, alpha: 0.8 });
+    }
+    return moved;
   }
 
   triggerPulseEffect() {
     this.pulseRing = 1;
   }
 
-  update(dt, keys, worldWidth, worldHeight) {
+  update(dt, keys, grid) {
     this.animTime += dt;
-    if (this.dashCooldown > 0) this.dashCooldown = Math.max(0, this.dashCooldown - dt);
+    if (this.moveCooldown > 0) this.moveCooldown = Math.max(0, this.moveCooldown - dt);
     if (this.pulseRing > 0) this.pulseRing = Math.max(0, this.pulseRing - dt * 2.5);
 
-    if (this.dashTimer > 0) {
-      this.dashTimer -= dt;
-      this.trail.push({ x: this.x, y: this.y, alpha: 0.7 });
-    } else {
-      let moveDir = 0;
-      if (keys.has("KeyA") || keys.has("ArrowLeft")) moveDir -= 1;
-      if (keys.has("KeyD") || keys.has("ArrowRight")) moveDir += 1;
+    if (keys.has("KeyA") || keys.has("ArrowLeft")) this.tryMove(-1, 0, grid);
+    else if (keys.has("KeyD") || keys.has("ArrowRight")) this.tryMove(1, 0, grid);
+    else if (keys.has("KeyW") || keys.has("ArrowUp")) this.tryMove(0, -1, grid);
+    else if (keys.has("KeyS") || keys.has("ArrowDown")) this.tryMove(0, 1, grid);
 
-      if (moveDir !== 0) {
-        this.facing = moveDir;
-        if (this.grounded && Math.random() < 0.35) {
-          this.trail.push({ x: this.x, y: this.y + this.radius * 0.6, alpha: 0.4 });
-        }
-      }
+    // Smoothly interpolate toward target grid cell
+    this.x += (this.targetX - this.x) * Math.min(1, dt * this.moveSpeed);
+    this.y += (this.targetY - this.y) * Math.min(1, dt * this.moveSpeed);
 
-      this.vx = moveDir * this.speed;
-
-      if ((keys.has("Space") || keys.has("KeyW") || keys.has("ArrowUp")) && this.grounded) {
-        this.vy = this.jumpForce;
-        this.grounded = false;
-        this.scaleX = 0.78;
-        this.scaleY = 1.28;
-      }
-
-      this.vy += this.gravity * dt;
-    }
-
-    this.x += this.vx * dt;
-    this.y += this.vy * dt;
-
-    // Floor & wall bounds
-    const floorY = worldHeight - 40 - this.radius;
-    if (this.y >= floorY) {
-      if (!this.grounded && this.vy > 120) {
-        this.scaleX = 1.25;
-        this.scaleY = 0.78;
-      }
-      this.y = floorY;
-      this.vy = 0;
-      this.grounded = true;
-    }
-
-    this.x = Math.max(this.radius, Math.min(worldWidth - this.radius, this.x));
     this.bioCharge = Math.min(100, this.bioCharge + 8 * dt);
-
-    // Smoothly recover squash & stretch
     this.scaleX += (1 - this.scaleX) * Math.min(1, dt * 12);
     this.scaleY += (1 - this.scaleY) * Math.min(1, dt * 12);
 
-    // Update spore trail
     for (let i = this.trail.length - 1; i >= 0; i--) {
-      this.trail[i].alpha -= dt * 2.2;
+      this.trail[i].alpha -= dt * 2.4;
       if (this.trail[i].alpha <= 0) this.trail.splice(i, 1);
     }
   }
 
   render(ctx) {
-    // Render spore trail
     for (const t of this.trail) {
       ctx.beginPath();
       ctx.arc(t.x, t.y, this.radius * 0.45, 0, Math.PI * 2);
@@ -126,7 +124,6 @@ export class Player {
       ctx.fill();
     }
 
-    // Render pulse emit ring
     if (this.pulseRing > 0) {
       const ringRadius = this.radius + (1 - this.pulseRing) * 52;
       ctx.beginPath();
@@ -137,19 +134,17 @@ export class Player {
     }
 
     ctx.save();
-    const bob = this.grounded && Math.abs(this.vx) > 10 ? Math.sin(this.animTime * 14) * 2 : Math.sin(this.animTime * 3) * 1;
+    const bob = Math.sin(this.animTime * 4) * 1.2;
     ctx.translate(this.x, this.y + bob);
     ctx.scale(this.scaleX, this.scaleY);
 
-    // Outer bioluminescent spore body
     ctx.beginPath();
     ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-    ctx.fillStyle = this.dashTimer > 0 ? "#9d4edd" : "#00f5d4";
-    ctx.shadowColor = this.dashTimer > 0 ? "#9d4edd" : "#00f5d4";
+    ctx.fillStyle = "#00f5d4";
+    ctx.shadowColor = "#00f5d4";
     ctx.shadowBlur = 16;
     ctx.fill();
 
-    // Eyes indicating facing direction
     ctx.shadowBlur = 0;
     ctx.fillStyle = "#05030a";
     const eyeOffsetX = this.facing * 4;
